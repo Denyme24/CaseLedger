@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "case-canopy-legal": {
+      "command": "node",
+      "args": ["path/to/your/server.js"],
+      "env": {
+        "OPENAI_API_KEY": "your _openai_api_key",
+        "MODEL_NAME": "gpt-4o-mini",
+        "TEMPERATURE": "0.9",
+
+        "RAG_BASE_URL": "http://localhost:9000",
+        "AI_AGENT_BASE_URL": "http://localhost:8001"
+      }
+    }
+  }
+}

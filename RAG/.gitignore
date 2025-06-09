@@ -1,0 +1,5 @@
+.env
+venv/
+myenv/
+.DS_store
+__pycache__
