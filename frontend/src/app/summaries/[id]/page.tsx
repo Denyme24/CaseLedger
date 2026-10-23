@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
@@ -15,13 +15,8 @@ import { motion } from "framer-motion";
 import { getAuthState } from "@/utils/auth";
 import { ICaseSummary } from "@/models/CaseSummary";
 
-interface SummaryPageProps {
-  params: {
-    id: string;
-  };
-}
-
-function SummaryPage({ params }: SummaryPageProps) {
+function SummaryPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
   const [summary, setSummary] = useState<
     (ICaseSummary & { author: { name: string; email: string } }) | null

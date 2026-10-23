@@ -7,8 +7,8 @@ import (
 	"os"
 	//"strings"
 
-	"casecanopy/backend/models"
-	"casecanopy/backend/services"
+	"caseledger/backend/models"
+	"caseledger/backend/services"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
@@ -64,7 +64,7 @@ func (ac *AdminController) AdminLogin(c *gin.Context) {
 	}
 
 	// Generate JWT token
-	token, err := services.GenerateToken("admin", "admin@casecanopy.com", "admin")
+	token, err := services.GenerateToken("admin", "admin@caseledger.com", "admin")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Failed to generate token",
@@ -78,7 +78,7 @@ func (ac *AdminController) AdminLogin(c *gin.Context) {
 		"user": gin.H{
 			"id":    "admin",
 			"name":  "Admin",
-			"email": "admin@casecanopy.com",
+			"email": "admin@caseledger.com",
 			"role":  "admin",
 		},
 	})

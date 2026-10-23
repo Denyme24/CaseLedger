@@ -8,7 +8,7 @@ import GuidedTour from "@/components/GuidedTour";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CaseCanopy - Justice, Discovered",
+  title: "CaseLedger - Justice, Discovered",
   description:
     "AI-powered legal precedent discovery platform for environmental justice litigation",
 };

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"casecanopy/backend/models"
-	"casecanopy/backend/services"
+	"caseledger/backend/models"
+	"caseledger/backend/services"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"

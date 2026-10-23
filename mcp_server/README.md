@@ -1,6 +1,6 @@
-# CaseCanopy MCP Server
+# CaseLedger MCP Server
 
-A Model Context Protocol (MCP) server that integrates CaseCanopy's RAG (Retrieval Augmented Generation) system and AI legal document generation agent for Claude Desktop.
+A Model Context Protocol (MCP) server that integrates CaseLedger's RAG (Retrieval Augmented Generation) system and AI legal document generation agent for Claude Desktop.
 
 ## Features
 
@@ -71,9 +71,9 @@ Add this configuration to your Claude Desktop config file:
 ```json
 {
   "mcpServers": {
-    "case-canopy-legal": {
+    "caseledger-legal": {
       "command": "node",
-      "args": ["C:/path/to/your/case-canopy/mcp_server/index.js"],
+      "args": ["C:/path/to/your/caseledger/mcp_server/index.js"],
       "env": {
         "RAG_BASE_URL": "http://localhost:9000",
         "AI_AGENT_BASE_URL": "http://localhost:8001"

@@ -42,9 +42,9 @@ export default function TermsAndConditionsModal({
         >
           <div className="space-y-6">
             <section>
-              <h3 className="text-lg font-semibold text-white mb-2">About CaseCanopy</h3>
+              <h3 className="text-lg font-semibold text-white mb-2">About CaseLedger</h3>
               <p className="text-gray-300">
-                CaseCanopy is a comprehensive legal research and case management platform designed to facilitate access to justice across all legal domains. Our platform serves both legal professionals and the general public, providing tools and resources for legal research, case tracking, and legal document management across various practice areas including civil, criminal, corporate, family, intellectual property, and more.
+                CaseLedger is a comprehensive legal research and case management platform designed to facilitate access to justice across all legal domains. Our platform serves both legal professionals and the general public, providing tools and resources for legal research, case tracking, and legal document management across various practice areas including civil, criminal, corporate, family, intellectual property, and more.
               </p>
             </section>
 
@@ -65,7 +65,7 @@ export default function TermsAndConditionsModal({
             <section>
               <h3 className="text-lg font-semibold text-white mb-2">User Responsibilities</h3>
               <p className="text-gray-300">
-                As a user of CaseCanopy, you agree to:
+                As a user of CaseLedger, you agree to:
               </p>
               <ul className="list-disc pl-5 mt-3 space-y-2 text-gray-300">
                 <li>Provide accurate and truthful information</li>
@@ -102,7 +102,7 @@ export default function TermsAndConditionsModal({
             <section>
               <h3 className="text-lg font-semibold text-white mb-2">Disclaimer</h3>
               <p className="text-gray-300">
-                CaseCanopy provides comprehensive legal analysis, historical case research, and predictive insights across all legal domains. Our platform analyzes cases, identifies patterns, and offers predictions based on historical data and legal precedents. While we provide these valuable insights and research tools, we strongly encourage users to consult with qualified legal professionals for specific legal advice and representation. Our analysis and predictions are meant to supplement, not replace, professional legal counsel.
+                CaseLedger provides comprehensive legal analysis, historical case research, and predictive insights across all legal domains. Our platform analyzes cases, identifies patterns, and offers predictions based on historical data and legal precedents. While we provide these valuable insights and research tools, we strongly encourage users to consult with qualified legal professionals for specific legal advice and representation. Our analysis and predictions are meant to supplement, not replace, professional legal counsel.
               </p>
             </section>
           </div>

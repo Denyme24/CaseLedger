@@ -1,4 +1,5 @@
 import { AuthState, User } from '@/types/auth';
+import { API_BASE } from "@/utils/api";
 
 export interface LoginCredentials {
   email: string;
@@ -11,7 +12,7 @@ export interface SignupCredentials extends LoginCredentials {
 }
 
 export const login = async (credentials: LoginCredentials): Promise<AuthState> => {
-  const response = await fetch('http://localhost:8000/api/signin', {
+  const response = await fetch(`${API_BASE}/api/signin`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

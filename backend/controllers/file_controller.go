@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"casecanopy/backend/models"
+	"caseledger/backend/models"
 
 	"github.com/gin-gonic/gin"
 )

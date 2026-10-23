@@ -1,7 +1,7 @@
 {
-  "name": "case-canopy-mcp-server",
+  "name": "caseledger-mcp-server",
   "version": "1.0.0",
-  "description": "Model Context Protocol server for CaseCanopy legal platform - integrates RAG and AI agent",
+  "description": "Model Context Protocol server for CaseLedger legal platform - integrates RAG and AI agent",
   "main": "index.js",
   "type": "module",
   "scripts": {

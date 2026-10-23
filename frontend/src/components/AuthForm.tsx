@@ -7,6 +7,7 @@ import { login, signup } from "@/utils/auth";
 import { LoginCredentials, SignupCredentials } from "@/types/auth";
 import { Scale, Globe, User, Mail, Lock, Phone, MapPin } from "lucide-react";
 import TermsAndConditionsModal from "./TermsAndConditionsModal";
+import { API_BASE } from "@/utils/api";
 
 interface AuthFormProps {
   mode: "login" | "signup";
@@ -85,7 +86,7 @@ export default function AuthForm({ mode, onClose, onSuccess }: AuthFormProps) {
         form.append("address", signupData.address);
         form.append("file", file);
 
-        const res = await fetch("http://localhost:8000/api/signup-legal", {
+        const res = await fetch(`${API_BASE}/api/signup-legal`, {
           method: "POST",
           body: form,
         });
@@ -142,8 +143,8 @@ export default function AuthForm({ mode, onClose, onSuccess }: AuthFormProps) {
                 <div className="text-center flex-1">
                   <h2 className="text-3xl font-bold text-white">
                     {mode === "login"
-                      ? "Sign in to CaseCanopy"
-                      : "Join CaseCanopy"}
+                      ? "Sign in to CaseLedger"
+                      : "Join CaseLedger"}
                   </h2>
                   <p className="mt-2 text-gray-300">
                     {mode === "login"

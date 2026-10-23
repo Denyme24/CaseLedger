@@ -1,0 +1,83 @@
+# CaseLedger runtime configuration.
+# All relative paths are resolved against the repository root.
+# Every downloaded model / tool config lives under config/<tool>/ (see config/README.md).
+
+paths:
+  corpus_dir: data/corpus          # scraped judgments (one JSON per case)
+  qdrant_dir: data/qdrant          # embedded Qdrant (vector + BM25 index)
+  catalog: data/catalog.json       # case-level ground truth used by the verifier
+
+llm:
+  provider: ollama
+  base_url: http://127.0.0.1:11434
+  model: qwen2.5:7b-instruct
+  models_dir: config/ollama/models  # OLLAMA_MODELS (set in config/ollama/ollama.env)
+  temperature: 0.1
+  num_ctx: 8192
+  timeout_seconds: 300
+
+embeddings:
+  cache_dir: config/embeddings/models
+  dense: BAAI/bge-small-en-v1.5    # 384-d dense encoder (ONNX via fastembed)
+  sparse: Qdrant/bm25              # lexical BM25 sparse vectors
+  reranker: Xenova/ms-marco-MiniLM-L-6-v2  # cross-encoder reranker
+
+scraper:
+  base_url: https://indiankanoon.org
+  user_agent: "CaseLedger-academic-research/0.1 (DSCE major project; polite crawler)"
+  delay_seconds: 1.5
+  pages_per_query: 1
+  max_docs: 400
+  queries:
+    - "section 302 IPC murder appeal"
+    - "section 304B dowry death"
+    - "section 498A cruelty husband"
+    - "section 376 rape conviction"
+    - "anticipatory bail section 438"
+    - "regular bail section 439"
+    - "section 138 negotiable instruments cheque dishonour"
+    - "Article 21 personal liberty"
+    - "Article 14 arbitrary state action"
+    - "Article 19 freedom of speech"
+    - "Article 32 writ petition fundamental rights"
+    - "land acquisition compensation"
+    - "service law dismissal disciplinary inquiry"
+    - "consumer protection deficiency in service"
+    - "motor accident compensation tribunal"
+    - "Prevention of Corruption Act conviction"
+    - "NDPS Act section 50 search"
+    - "Arbitration and Conciliation Act section 34"
+    - "specific performance contract sale"
+    - "divorce cruelty Hindu Marriage Act"
+    - "maintenance section 125 CrPC"
+    - "circumstantial evidence last seen"
+    - "dying declaration conviction"
+    - "income tax assessment reopening"
+    - "reservation in promotion"
+    - "environment pollution public interest litigation"
+    - "right to information"
+    - "eviction tenant landlord"
+    - "defamation section 499"
+    - "section 482 CrPC quashing FIR"
+
+retrieval:
+  dense_candidates: 40
+  sparse_candidates: 40
+  rerank_candidates: 30
+  top_k: 8
+  max_chunk_chars: 1400
+
+prediction:
+  self_consistency_samples: 5
+  sample_temperature: 0.8
+  stated_confidence_weight: 0.5    # final = w * stated + (1 - w) * agreement
+
+verification:
+  name_match_threshold: 88         # rapidfuzz token_set_ratio for case-name match
+  citation_match_threshold: 92     # rapidfuzz ratio for reporter citations
+  support_passages: 3              # passages from the cited case shown to the judge
+
+services:
+  pipeline_port: 9000
+  verifier_port: 9100
+  verifier_url: http://127.0.0.1:9100

@@ -53,18 +53,18 @@ func (es *EmailService) SendWelcomeEmail(email, name string) error {
 	m := gomail.NewMessage()
 	m.SetHeader("From", es.dialer.Username) // Use the configured email as sender
 	m.SetHeader("To", email)
-	m.SetHeader("Subject", "Welcome to CaseCanopy!")
+	m.SetHeader("Subject", "Welcome to CaseLedger!")
 
 	body := fmt.Sprintf(`
 		Dear %s,
 
-		Thank you for registering with CaseCanopy! We're excited to have you on board.
+		Thank you for registering with CaseLedger! We're excited to have you on board.
 
 		We are currently processing your registration and will review your documents shortly. 
 		You will receive another email once your account has been verified.
 
 		Best regards,
-		The CaseCanopy Team
+		The CaseLedger Team
 	`, name)
 
 	m.SetBody("text/plain", body)
@@ -78,14 +78,14 @@ func (es *EmailService) SendWelcomeEmail(email, name string) error {
 }
 
 func (es *EmailService) SendApprovalEmail(to, name string) error {
-	subject := "Your CaseCanopy Account Has Been Approved"
+	subject := "Your CaseLedger Account Has Been Approved"
 	body := fmt.Sprintf(`
 		Dear %s,
 
-		Your CaseCanopy account has been approved by our admin team. You can now log in to your account and start using our services.
+		Your CaseLedger account has been approved by our admin team. You can now log in to your account and start using our services.
 
 		Best regards,
-		The CaseCanopy Team
+		The CaseLedger Team
 	`, name)
 
 	return es.SendEmail(to, subject, body)

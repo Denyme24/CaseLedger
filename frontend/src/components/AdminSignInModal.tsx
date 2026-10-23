@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { API_BASE } from "@/utils/api";
 
 interface AdminSignInModalProps {
   onClose: () => void;
@@ -21,7 +22,7 @@ export default function AdminSignInModal({ onClose }: AdminSignInModalProps) {
 
     try {
       console.log("Sending login request...");
-      const response = await fetch("http://localhost:8000/api/admin/login", {
+      const response = await fetch(`${API_BASE}/api/admin/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

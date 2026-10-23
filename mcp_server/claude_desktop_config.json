@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "case-canopy-legal": {
+    "caseledger-legal": {
       "command": "node",
       "args": ["path/to/your/server.js"],
       "env": {

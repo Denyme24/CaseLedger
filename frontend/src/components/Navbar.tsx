@@ -54,6 +54,12 @@ export default function Navbar() {
       >
         Search
       </Link>
+      <Link
+        href="/research"
+        className="navbar-research text-gray-300 text-lg font-medium hover:text-legal-gold transition-colors relative group block py-2 px-2 md:px-0"
+      >
+        Research
+      </Link>
       {isLoggedIn ? (
         <>
           <Link
@@ -103,7 +109,7 @@ export default function Navbar() {
             <Scale className="h-7 w-7 text-legal-gold" />
           </div>
           <span className="text-white text-xl font-bold tracking-wide select-none">
-            CaseCanopy
+            CaseLedger
           </span>
         </div>
         {/* Desktop nav */}

@@ -16,6 +16,7 @@ import { getAuthState } from "@/utils/auth";
 import Toast from "@/components/Toast";
 import Loader from "@/components/Loader";
 import React from "react";
+import { API_BASE } from "@/utils/api";
 
 export default function SearchPage() {
   const router = useRouter();
@@ -33,11 +34,6 @@ export default function SearchPage() {
     type: "success" | "error" | "info";
   } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [userDetails, setUserDetails] = useState({
-    name: "",
-    phone: "",
-    address: "",
-  });
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -49,20 +45,6 @@ export default function SearchPage() {
       }
     };
     checkAuth();
-
-    // Fetch user details from localStorage
-    const userStr = localStorage.getItem("authState");
-    if (userStr) {
-      try {
-        const authState = JSON.parse(userStr);
-        const user = authState.user || {};
-        setUserDetails({
-          name: user.name || "",
-          phone: user.phone || "",
-          address: user.address || "",
-        });
-      } catch {}
-    }
   }, []);
 
   useEffect(() => {
@@ -82,67 +64,14 @@ export default function SearchPage() {
   const handleLangchainSearch = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Combine all filter values into a string
-    const filterString = [
-      filters.year && `year ${filters.year}`,
-      filters.caseType && `casetype ${filters.caseType}`,
-      filters.summarization && `summarization ${filters.summarization}`,
-    ]
-      .filter(Boolean)
-      .join(", ");
-
-    // Combine with the search query
-    const combinedInput = [searchQuery, filterString]
-      .filter(Boolean)
-      .join(", ");
-
-    setIsLoading(true);
-    try {
-      // 1. Save the query with user details
-      const saveRes = await fetch("http://localhost:9000/api/feed-input", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          input: combinedInput,
-          userDetails: userDetails,
-        }),
-      });
-      if (!saveRes.ok) throw new Error("Failed to save query");
-
-      // 2. Get the processed result
-      const processRes = await fetch(
-        "http://localhost:9000/api/process-backend"
-      );
-      if (!processRes.ok) throw new Error("Failed to process query");
-
-      // Save to recent searches
-      const recentSearches = JSON.parse(
-        localStorage.getItem("recentSearches") || "[]"
-      );
-      const newSearch = {
-        id: Date.now().toString(),
-        query: combinedInput,
-        date: new Date().toISOString(),
-        response: "Analysis in progress...", // This will be updated when viewing the response
-      };
-
-      // Add to beginning of array and keep only last 10 searches
-      recentSearches.unshift(newSearch);
-      if (recentSearches.length > 10) {
-        recentSearches.pop();
-      }
-      localStorage.setItem("recentSearches", JSON.stringify(recentSearches));
-
-      setToast({ message: "LangChain response received!", type: "success" });
-      router.push("/response");
-    } catch {
-      setToast({
-        message: "Error contacting LangChain backend",
-        type: "error",
-      });
-    } finally {
-      setIsLoading(false);
+    const q = searchQuery.trim();
+    if (!q) {
+      setToast({ message: "Please enter a legal question", type: "info" });
+      return;
     }
+    const params = new URLSearchParams({ q });
+    if (filters.year) params.set("year", filters.year);
+    router.push(`/research?${params.toString()}`);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -157,7 +86,7 @@ export default function SearchPage() {
     try {
       // Use the simplified endpoint that returns clean text
       const response = await fetch(
-        "http://localhost:8000/api/parse-document-simple",
+        `${API_BASE}/api/parse-document-simple`,
         {
           method: "POST",
           body: formData,
@@ -251,7 +180,7 @@ export default function SearchPage() {
                   <div className="relative z-10 flex items-center justify-center">
                     <div className="relative flex flex-col items-center">
                       <span className="uppercase tracking-[0.25em] text-[#E3B448]/90 text-xs mb-1.5">
-                        CaseCanopy
+                        CaseLedger
                       </span>
                       <div className="flex items-center space-x-1">
                         <div className="w-5 h-5 relative">
@@ -261,7 +190,7 @@ export default function SearchPage() {
                         </div>
                         <h2 className="font-serif text-lg sm:text-xl text-white tracking-wide relative">
                           <span className="text-white">
-                            Search through the canopy of legal wisdom
+                            Search verified Indian case law
                           </span>
                         </h2>
                         <div className="w-5 h-5 relative">

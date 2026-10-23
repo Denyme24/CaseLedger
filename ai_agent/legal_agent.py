@@ -13,7 +13,7 @@ from legal_tools import PILTool, RTITool, ComplaintTool, LegalDocumentInput
 from langdetect import detect
 
 # Load environment variables
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "env", "ai_agent.env"))
 
 class CustomOutputParser(ReActSingleInputOutputParser):
     def parse(self, text: str) -> Union[AgentAction, AgentFinish]:
@@ -69,8 +69,9 @@ class LegalDocumentAgent:
     def __init__(self):
         self.llm = ChatOpenAI(
             temperature=0.3,
-            model="gpt-4o-mini",
-            api_key=os.getenv("OPENAI_API_KEY")
+            model=os.getenv("LLM_MODEL", "qwen2.5:7b-instruct"),
+            base_url=os.getenv("LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
+            api_key=os.getenv("LLM_API_KEY", "ollama")
         )
         
         # Initialize tools

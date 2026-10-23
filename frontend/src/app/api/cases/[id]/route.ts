@@ -4,8 +4,9 @@ import { verifyToken } from '@/utils/jwt';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     // Get token from Authorization header
     const authHeader = request.headers.get('authorization');
@@ -31,7 +32,7 @@ export async function GET(
     // TODO: Replace with actual case fetching logic
     // For now, return mock data
     const mockCase = {
-      id: params.id,
+      id: id,
       title: "Environmental Protection Case Study",
       summary: "A landmark case addressing environmental protection in the Ganga Basin region.",
       jurisdiction: "Supreme Court of India",

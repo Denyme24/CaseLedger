@@ -1,6 +1,6 @@
 # Legal Document Generator - AI Agent
 
-This FastAPI server provides endpoints to generate legal documents (PIL, RTI, and Complaints) using OpenAI's GPT-4o-mini model.
+This FastAPI server provides endpoints to generate legal documents (PIL, RTI, and Complaints) using the local LLM served by Ollama (configured in `config/env/ai_agent.env`).
 
 ## Prerequisites
 
@@ -39,13 +39,8 @@ This FastAPI server provides endpoints to generate legal documents (PIL, RTI, an
    pip install langdetect
    ```
 
-4. Set up your environment variables:
-   Create a `.env` file in the root directory with:
-   ```
-   OPENAI_API_KEY=your_api_key_here
-   BACKEND_URL=http://localhost:3000
-   ```
-   Replace `your_api_key_here` with your actual OpenAI API key.
+4. Configuration lives in `config/env/ai_agent.env` (LLM endpoint and model). No API key is needed;
+   make sure Ollama is running (`scripts/start.sh` starts it).
 
 ## Running the Server
 
