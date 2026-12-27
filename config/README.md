@@ -12,7 +12,6 @@ Paths inside these files are relative to the repository root.
 | `mongodb/mongod.conf` | `mongod` | Local MongoDB (data in `data/mongodb`, log in `logs/`) |
 | `env/backend.env` | Go gateway (`backend/main.go`) | Port, MongoDB URI, JWT secret, admin credentials, pipeline URL, optional SMTP |
 | `env/frontend.env` | Next.js (exported by `scripts/start.sh`) | MongoDB URI, JWT secret, public API URL |
-| `env/ai_agent.env` | Document generator (`ai_agent/`) | Local LLM endpoint (Ollama's OpenAI-compatible API) |
 | `toolchain/toolchain.env` | `scripts/setup.sh`, `scripts/start.sh` | Points at machine-level tools kept **outside** the repo in `~/Desktop/config/` |
 
 ### Outside the repo: `~/Desktop/config/`
@@ -28,7 +27,7 @@ Run `source config/toolchain/toolchain.env` to use these tools in your own shell
 ## Swapping the LLM
 
 1. `OLLAMA_MODELS=$PWD/config/ollama/models ollama pull <model>`
-2. Set `llm.model` in `engine/settings.yaml` and `LLM_MODEL` in `env/ai_agent.env`.
+2. Set `llm.model` in `engine/settings.yaml`.
 3. Restart: `scripts/stop.sh && scripts/start.sh`.
 
 Models that fit a 16 GB Apple-silicon Mac comfortably: `qwen2.5:7b-instruct` (default), `llama3.1:8b`, `qwen2.5:3b-instruct` (faster, weaker).

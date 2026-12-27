@@ -36,7 +36,6 @@ judgments. Everything runs locally - no cloud API keys.
 | `engine/services/pipeline_api.py` | FastAPI - retrieval, reasoning, prediction | 9000 |
 | `engine/services/verifier_api.py` | FastAPI - decoupled citation verification | 9100 |
 | `engine/services/analyzer_api.py` | FastAPI - Q&A over an uploaded PDF | 9001 |
-| `ai_agent/` | FastAPI - PIL / RTI / complaint drafting | 8001 |
 | Local LLM | Ollama, `qwen2.5:7b-instruct` | 11434 |
 
 ### How each stage works

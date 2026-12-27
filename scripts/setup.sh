@@ -30,10 +30,6 @@ echo "==> Python engine (engine/.venv)"
 [ -d engine/.venv ] || uv venv --python 3.11 engine/.venv
 uv pip install --python engine/.venv/bin/python -r engine/requirements.txt
 
-echo "==> Document generator (ai_agent/.venv)"
-[ -d ai_agent/.venv ] || uv venv --python 3.11 ai_agent/.venv
-uv pip install --python ai_agent/.venv/bin/python -r ai_agent/requirements.txt
-
 echo "==> Frontend / backend dependencies"
 (cd frontend && npm install)
 (cd backend && go mod download)

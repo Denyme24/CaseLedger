@@ -35,7 +35,6 @@ echo "==> Engine services"
 launch verifier engine .venv/bin/uvicorn services.verifier_api:app --host 127.0.0.1 --port 9100
 launch pipeline engine .venv/bin/uvicorn services.pipeline_api:app --host 127.0.0.1 --port 9000
 launch analyzer engine .venv/bin/uvicorn services.analyzer_api:app --host 127.0.0.1 --port 9001
-[ -d ai_agent/.venv ] && launch ai_agent ai_agent .venv/bin/uvicorn main:app --host 127.0.0.1 --port 8001
 
 echo "==> Go API gateway (config/env/backend.env)"
 sleep 2
