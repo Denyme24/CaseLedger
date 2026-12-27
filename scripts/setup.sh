@@ -18,7 +18,7 @@ if [ ! -x "$GOROOT/bin/go" ]; then
   mkdir -p "$GOROOT"
   curl -fL "https://go.dev/dl/go$GO_VERSION.darwin-arm64.tar.gz" | tar -xz -C "$GOROOT" --strip-components 1
 fi
-command -v mongod >/dev/null || echo "   MongoDB not installed: login/admin pages need it (research works without it)"
+command -v mongod >/dev/null || echo "   MongoDB not installed: admin pages need it (research works without it)"
 
 echo "==> Service env files (config/env)"
 for f in config/env/*.example; do

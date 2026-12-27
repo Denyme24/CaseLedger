@@ -19,7 +19,7 @@ launch() { # name, workdir, command...
 
 echo "==> MongoDB (config/mongodb/mongod.conf)"
 if ! command -v mongod >/dev/null; then
-  echo "   mongod not installed - login/admin disabled (see scripts/setup.sh)"
+  echo "   mongod not installed - admin disabled (see scripts/setup.sh)"
 elif pgrep -x mongod >/dev/null; then
   echo "   already running"
 else
