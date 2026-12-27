@@ -17,7 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase import pdfmetrics
 
 # Load environment variables
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "env", "ai_agent.env"))
 
 # Register Devanagari font for Hindi
 pdfmetrics.registerFont(TTFont('NotoSansDevanagari', 'fonts/NotoSansDevanagari-Regular.ttf'))
@@ -46,8 +46,9 @@ class BaseLegalTool(BaseTool):
         super().__init__(**kwargs)
         self.llm = ChatOpenAI(
             temperature=0.3,
-            model="gpt-4o-mini",
-            api_key=os.getenv("OPENAI_API_KEY")
+            model=os.getenv("LLM_MODEL", "qwen2.5:7b-instruct"),
+            base_url=os.getenv("LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
+            api_key=os.getenv("LLM_API_KEY", "ollama")
         )
         self.env = Environment(loader=FileSystemLoader("templates"))
         

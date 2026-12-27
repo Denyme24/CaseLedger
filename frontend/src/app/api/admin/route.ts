@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { API_BASE } from "@/utils/api";
 
 export async function GET(request: Request) {
   const token = request.headers.get('authorization')?.split(' ')[1];
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
 
   try {
     // Forward the request to the backend
-    const response = await fetch("http://localhost:8000/api/users", {
+    const response = await fetch(`${API_BASE}/api/users`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
 
   try {
     // Forward the request to the backend
-    const response = await fetch(`http://localhost:8000/api/users/`, {
+    const response = await fetch(`${API_BASE}/api/users/`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,

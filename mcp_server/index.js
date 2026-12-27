@@ -14,7 +14,7 @@ config();
 
 const server = new Server(
   {
-    name: "CaseCanopy Legal Assistant",
+    name: "CaseLedger Legal Assistant",
     version: "1.0.0",
   },
   {
@@ -466,7 +466,7 @@ async function main() {
   console.error(
     JSON.stringify({
       type: "info",
-      message: "CaseCanopy MCP server started with legal tools and resources",
+      message: "CaseLedger MCP server started with legal tools and resources",
       tools: [
         "search_legal_precedents",
         "generate_legal_document",

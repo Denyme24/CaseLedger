@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSignInModal from "@/components/AdminSignInModal";
 import Navbar from "@/components/Navbar";
+import { API_BASE } from "@/utils/api";
 
 interface LegalUser {
   _id: string;
@@ -63,7 +64,7 @@ export default function AdminDashboard() {
 
       console.log("Fetching legal users from backend...");
       const response = await fetch(
-        "http://localhost:8000/api/admin/users/legal",
+        `${API_BASE}/api/admin/users/legal`,
         {
           headers: {
             Authorization: `Bearer ${adminToken}`,
@@ -110,7 +111,7 @@ export default function AdminDashboard() {
       }
 
       const response = await fetch(
-        "http://localhost:8000/api/admin/users/legal/approve",
+        `${API_BASE}/api/admin/users/legal/approve`,
         {
           method: "POST",
           headers: {
@@ -159,7 +160,7 @@ export default function AdminDashboard() {
               <div className="flex items-center space-x-3">
               <span className="text-white text-2xl">🛡️</span>
               <span className="text-white text-2xl font-semibold tracking-wide">
-                CaseCanopy
+                CaseLedger
               </span>
               </div>
               <button

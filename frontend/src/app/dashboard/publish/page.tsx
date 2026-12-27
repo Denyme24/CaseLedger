@@ -20,7 +20,7 @@ export default function PublishSummaryPage() {
   });
 
   if (!authState?.user || authState.user.role !== "legal") {
-    router.push("/dashboard");
+    if (typeof window !== "undefined") router.push("/dashboard");
     return null;
   }
 

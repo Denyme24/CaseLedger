@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"casecanopy/backend/controllers"
+	"caseledger/backend/controllers"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"

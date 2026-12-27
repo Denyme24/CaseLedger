@@ -1,8 +1,8 @@
 package routes
 
 import (
-	"casecanopy/backend/controllers"
-	"casecanopy/backend/middleware"
+	"caseledger/backend/controllers"
+	"caseledger/backend/middleware"
 
 	"github.com/gin-gonic/gin"
 )

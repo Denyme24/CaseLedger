@@ -1,4 +1,4 @@
-module casecanopy/backend
+module caseledger/backend
 
 go 1.21
 

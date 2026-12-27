@@ -5,8 +5,9 @@ import { verifyToken } from '@/utils/jwt';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   try {
     const token = request.headers.get('Authorization')?.split(' ')[1];
     if (!token) {
@@ -20,7 +21,7 @@ export async function GET(
 
     await connectDB();
     
-    const summary = await CaseSummary.findById(params.id)
+    const summary = await CaseSummary.findById(id)
       .populate('author', 'name email');
 
     if (!summary) {
@@ -28,7 +29,7 @@ export async function GET(
     }
 
     // Increment view count
-    await CaseSummary.findByIdAndUpdate(params.id, {
+    await CaseSummary.findByIdAndUpdate(id, {
       $inc: { views: 1 }
     });
 

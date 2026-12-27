@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"casecanopy/backend/models"
+	"caseledger/backend/models"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"

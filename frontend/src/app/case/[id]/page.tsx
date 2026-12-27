@@ -1,15 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { getAuthState } from "@/utils/auth";
 import { Bookmark, MessageSquare, Share2, AlertCircle } from "lucide-react";
-
-interface CaseViewerProps {
-  params: {
-    id: string;
-  };
-}
 
 interface CaseDetails {
   id: string;
@@ -24,7 +18,8 @@ interface CaseDetails {
   tags: string[];
 }
 
-export default function CaseViewerPage({ params }: CaseViewerProps) {
+export default function CaseViewerPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

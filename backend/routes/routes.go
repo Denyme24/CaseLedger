@@ -3,9 +3,9 @@ package routes
 import (
 	"time"
 
-	"casecanopy/backend/controllers"
-	"casecanopy/backend/middleware"
-	"casecanopy/backend/services"
+	"caseledger/backend/controllers"
+	"caseledger/backend/middleware"
+	"caseledger/backend/services"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -30,6 +30,7 @@ func SetupRouter(db *mongo.Database) *gin.Engine {
 	fileController := controllers.NewFileController()
 	userController := controllers.NewUserController(db)
 	adminController := controllers.NewAdminController(db)
+	researchController := controllers.NewResearchController()
 
 	// Initialize document parser service
 	documentService := services.NewDocumentParserService("./documents")
@@ -49,6 +50,11 @@ func SetupRouter(db *mongo.Database) *gin.Engine {
 		// User routes
 		api.GET("/users/:id", userController.GetUserDetails)
 		api.GET("/users", userController.GetAllUsers)
+
+		// CaseLedger research pipeline (gateway)
+		api.POST("/research", researchController.Research)
+		api.GET("/research/health", researchController.Health)
+		api.GET("/research/stats", researchController.Stats)
 
 		// Admin routes
 		api.POST("/admin/login", adminController.AdminLogin) // Public admin login route

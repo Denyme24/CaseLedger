@@ -1,1 +1,13 @@
 .DS_Store
+__pycache__/
+.venv/
+
+# Generated at runtime / by scripts/setup.sh
+logs/
+data/
+
+# Downloaded models (config/ollama/models, config/embeddings/models)
+config/*/models/
+
+# Real service env files (commit only the *.example templates)
+config/env/*.env

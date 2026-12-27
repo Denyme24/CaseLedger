@@ -112,7 +112,7 @@ export default function Home() {
               className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight mb-6 animate-slide-up"
             >
               <span className="block text-white">
-                CaseCanopy
+                CaseLedger
               </span>
               <motion.span
                 initial={{ opacity: 0, y: 30 }}
@@ -236,7 +236,7 @@ export default function Home() {
               custom={1}
               className="text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mx-auto"
             >
-              Discover how CaseCanopy revolutionizes legal research with cutting-edge AI technology
+              Discover how CaseLedger revolutionizes legal research with cutting-edge AI technology
             </motion.p>
           </motion.div>
 
@@ -278,7 +278,7 @@ export default function Home() {
                 custom={1}
                 className="text-base sm:text-lg md:text-xl text-gray-300 leading-relaxed"
               >
-                In today&apos;s complex legal landscape, traditional research methods simply don&apos;t cut it anymore. <span className="text-legal-gold">CaseCanopy is the only platform</span> combining advanced AI with comprehensive legal databases to deliver insights no other service can match.
+                In today&apos;s complex legal landscape, traditional research methods simply don&apos;t cut it anymore. <span className="text-legal-gold">CaseLedger is the only platform</span> combining advanced AI with comprehensive legal databases to deliver insights no other service can match.
               </motion.p>
 
               <motion.p
@@ -294,7 +294,7 @@ export default function Home() {
                 custom={3}
                 className="text-base sm:text-lg md:text-xl text-gray-300 leading-relaxed"
               >
-                Don&apos;t settle for outdated tools when the future of legal research is here. <span className="text-white font-semibold">CaseCanopy is the solution you&apos;ve been searching for.</span>
+                Don&apos;t settle for outdated tools when the future of legal research is here. <span className="text-white font-semibold">CaseLedger is the solution you&apos;ve been searching for.</span>
               </motion.p>
             </motion.div>
 

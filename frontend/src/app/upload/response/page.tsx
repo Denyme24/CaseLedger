@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, FileText, Download, Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import Loader from "@/components/Loader";
 
@@ -75,7 +75,7 @@ export default function UploadResponsePage() {
         >
           <div className="flex items-center space-x-3">
             <h1 className="text-2xl font-serif text-white">
-              Case<span className="text-[#E3B448]">Canopy</span>{" "}
+              Case<span className="text-[#E3B448]">Ledger</span>{" "}
               <span className="text-gray-400 font-normal">Document Analysis</span>
             </h1>
           </div>
