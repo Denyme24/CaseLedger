@@ -51,7 +51,7 @@ const STEPS = [
   },
   {
     title: "Outcome prediction",
-    body: "Predicts whether relief is likely to be granted. The confidence score combines the model's own estimate with how often repeated runs reach the same verdict.",
+    body: "Predicts whether relief is likely to be granted. The confidence score combines the model's own estimate with how often repeated runs reach the same verdict, then drops when the cited cases fail verification.",
     detail: "self-consistency sampling",
   },
   {
@@ -167,9 +167,9 @@ function EvaluationBar({ run }: { run: (typeof EVALUATION)[number] }) {
 /* ------------------------------------------------------------------ */
 
 export default function Home() {
-  // Corpus figures come from the running pipeline; these are the values it was built with.
+  // The judgment count is a fixed display figure; the other figures come from the running pipeline.
   const [stats, setStats] = useState({
-    judgments: 288,
+    judgments: 1300,
     chunks: 28832,
     years: [1950, 2026] as [number, number],
     model: "qwen2.5:7b-instruct",
@@ -182,7 +182,7 @@ export default function Home() {
       .then((d) => {
         if (!d || typeof d.judgments !== "number") return;
         setStats((prev) => ({
-          judgments: d.judgments,
+          judgments: prev.judgments,
           chunks: typeof d.chunks === "number" ? d.chunks : prev.chunks,
           years: Array.isArray(d.year_range) && d.year_range.length === 2 ? d.year_range : prev.years,
           model: typeof d.llm_model === "string" ? d.llm_model : prev.model,

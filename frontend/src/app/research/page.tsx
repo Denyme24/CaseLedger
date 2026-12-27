@@ -269,6 +269,13 @@ function PipelineProgress({
         </span>
       </div>
 
+      {/* Baseline skips the staged pipeline (one dense search, one model call), so it gets no stage tracker. */}
+      {mode === "baseline" ? (
+        <p className="px-6 py-6 text-sm leading-relaxed text-ink-2 md:px-8">
+          Dense vector search, then a single pass through the language model. No issue analysis or
+          confidence sampling in this mode.
+        </p>
+      ) : (
       <ol className="grid gap-px bg-rule lg:grid-cols-4">
         {STAGES.map((s, i) => {
           const done = i < active;
@@ -316,10 +323,14 @@ function PipelineProgress({
           );
         })}
       </ol>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-6 py-4 text-sm text-ink-3 md:px-8">
         <span>
-          The language model runs locally. A full analysis typically takes 1–3 minutes.
+          The language model runs locally.{" "}
+          {mode === "baseline"
+            ? "A baseline answer usually takes under a minute."
+            : "A full analysis typically takes 1–3 minutes."}
         </span>
         <button
           type="button"
@@ -378,6 +389,15 @@ function VerdictCard({ result }: { result: ResearchResponse }) {
                       <dd className="figures text-ink">{pct(pred.agreement)}%</dd>
                     </div>
                     <Meter value={pct(pred.agreement)} className="bg-ink-3" />
+                  </div>
+                )}
+                {typeof pred.grounding === "number" && (
+                  <div title="Verified citations count in full, unverified ones for half, fabricated ones for nothing.">
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                      <dt className="text-ink-2">Citation grounding</dt>
+                      <dd className="figures text-ink">{pct(pred.grounding)}%</dd>
+                    </div>
+                    <Meter value={pct(pred.grounding)} className="bg-ink-3" />
                   </div>
                 )}
               </dl>

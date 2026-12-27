@@ -50,8 +50,11 @@ judgments. Everything runs locally - no cloud API keys.
 - **Multi-hop reasoning.** The model must identify issues, map them to provisions, attach precedents *from the
   retrieved sources only* (by source id), and apply them - returned as structured JSON.
 - **Prediction + confidence.** The model states the relief sought, whether it would be granted, and its confidence;
-  the verdict is then re-sampled N times at higher temperature. Final confidence =
-  `w · stated + (1 − w) · agreement` (`config/engine/settings.yaml → prediction`).
+  the verdict is then re-sampled N times at higher temperature, giving a base score of
+  `w · stated + (1 − w) · agreement`. Once the verifier has reported, the base is discounted by *citation grounding*
+  (each cited case scores 1 if VERIFIED, `u` if UNVERIFIED, 0 if FABRICATED; grounding is the mean):
+  `confidence = base · (f + (1 − f) · grounding)`. A final confidence under 0.4 is reported as UNCERTAIN.
+  `w`, `u` and `f` are hand-set in `config/engine/settings.yaml → prediction`.
 - **Citation verification** (separate service, audits any text): extracts every cited case (structured claims + LLM
   extraction + reporter-citation regex) → matches it against the knowledge base by citation or party names →
   reranks passages of the matched judgment against the cited proposition → LLM entailment judge.
@@ -88,8 +91,8 @@ cd engine
 { "facts": "…", "query": "…", "mode": "caseledger", "filters": { "year_from": 2000 } }
 ```
 
-Response: `retrieval.chunks`, `analysis.issues`, `prediction {verdict, verdict_label, confidence, stated_confidence,
-agreement, samples}`, `answer_markdown`, `citations[] {status, matched_case, evidence, explanation}`,
+Response: `retrieval.chunks`, `analysis.issues`, `prediction {verdict, verdict_label, confidence, base_confidence,
+stated_confidence, agreement, grounding, samples}`, `answer_markdown`, `citations[] {status, matched_case, evidence, explanation}`,
 `verification_summary`, `timings_ms`. Interactive docs at `http://127.0.0.1:9000/docs` and `:9100/docs`.
 
 ## Status

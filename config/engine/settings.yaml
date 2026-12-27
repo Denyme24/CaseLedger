@@ -70,7 +70,9 @@ retrieval:
 prediction:
   self_consistency_samples: 5
   sample_temperature: 0.8
-  stated_confidence_weight: 0.5    # final = w * stated + (1 - w) * agreement
+  stated_confidence_weight: 0.5    # base = w * stated + (1 - w) * agreement
+  unverified_credit: 0.5           # grounding credit per citation: VERIFIED 1, UNVERIFIED this, FABRICATED 0
+  grounding_floor: 0.5             # final = base * (floor + (1 - floor) * grounding)
 
 verification:
   name_match_threshold: 88         # rapidfuzz token_set_ratio for case-name match

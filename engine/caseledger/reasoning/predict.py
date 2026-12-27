@@ -1,8 +1,13 @@
-"""Stage 3 - LLM generation: verdict + confidence, calibrated with self-consistency sampling.
+"""Stage 3 - LLM generation: verdict + confidence, calibrated with self-consistency sampling
+and then discounted by how well the cited authority survived verification.
 
-final confidence = w * model-stated confidence + (1 - w) * agreement across N samples
-(w = prediction.stated_confidence_weight). Fitting w / temperature scaling on held-out
-cases is the calibration step planned for the next phase."""
+base       = w * model-stated confidence + (1 - w) * agreement across N samples
+grounding  = mean credit per citation: VERIFIED 1, UNVERIFIED u, FABRICATED 0
+confidence = base * (f + (1 - f) * grounding)
+
+(w = prediction.stated_confidence_weight, u = prediction.unverified_credit,
+f = prediction.grounding_floor.) The weights are hand-set; fitting them and temperature
+scaling on held-out cases is the calibration step planned for the next phase."""
 import json
 from collections import Counter
 
@@ -14,6 +19,7 @@ VERDICTS = ["ALLOWED", "DISMISSED", "PARTLY_ALLOWED"]
 # The model answers "is the relief sought granted?" - asking for ALLOWED/DISMISSED directly
 # makes it confuse whose appeal is meant (e.g. acquittal sought vs conviction upheld).
 OUTCOMES = {"GRANTED": "ALLOWED", "REFUSED": "DISMISSED", "PARTLY_GRANTED": "PARTLY_ALLOWED"}
+UNCERTAIN_BELOW = 0.4  # final confidence under this is reported as UNCERTAIN
 VERDICT_LABELS = {
     "ALLOWED": "Relief likely to be granted (appeal / petition allowed)",
     "DISMISSED": "Relief likely to be refused (appeal / petition dismissed)",
@@ -97,21 +103,44 @@ def predict(facts: str, query: str, chunks: list[dict], issues: list[dict]) -> d
     else:
         agreement = stated
     w = cfg["stated_confidence_weight"]
-    confidence = w * stated + (1 - w) * agreement
-    if confidence < 0.4:
-        verdict = "UNCERTAIN"
+    base = w * stated + (1 - w) * agreement
 
-    return {
+    return finalise({
         "verdict": verdict,
-        "verdict_label": _label(verdict, main.get("relief_sought", "")),
         "relief_sought": main.get("relief_sought", ""),
         "summary": main.get("summary", ""),
         "stated_confidence": round(stated, 3),
         "agreement": round(agreement, 3),
-        "confidence": round(confidence, 3),
+        "base_confidence": round(base, 3),
         "samples": samples,
         "answer_markdown": main.get("answer_markdown", ""),
-    }
+    })
+
+
+def grounding_score(summary: dict) -> float:
+    """Share of the cited authority that stands up, from the verifier's counts (0-1).
+    An answer that cites nothing gets the same credit as one whose citations could not be checked."""
+    u = settings()["prediction"]["unverified_credit"]
+    total = summary.get("total", 0)
+    if not total:
+        return u
+    return (summary.get("verified", 0) + u * summary.get("unverified", 0)) / total
+
+
+def finalise(prediction: dict, verification_summary: dict | None = None) -> dict:
+    """Set the final confidence, verdict and label. Called once by predict() (no verification yet)
+    and again by the pipeline once the verifier has reported, to apply the grounding discount."""
+    confidence = prediction["base_confidence"]
+    if verification_summary is not None:
+        floor = settings()["prediction"]["grounding_floor"]
+        grounding = grounding_score(verification_summary)
+        confidence *= floor + (1 - floor) * grounding
+        prediction["grounding"] = round(grounding, 3)
+    if confidence < UNCERTAIN_BELOW:
+        prediction["verdict"] = "UNCERTAIN"
+    prediction["confidence"] = round(confidence, 3)
+    prediction["verdict_label"] = _label(prediction["verdict"], prediction.get("relief_sought", ""))
+    return prediction
 
 
 # Baseline: the original single-pass prompt (dense retrieval, no structure, no verification of its own).

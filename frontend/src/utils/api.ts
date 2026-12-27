@@ -58,6 +58,8 @@ export interface Prediction {
   summary: string;
   stated_confidence: number;
   agreement: number;
+  /** Share of cited authority that survived verification (0-1); absent when nothing was verified against. */
+  grounding?: number;
   confidence: number;
   samples: string[];
 }

@@ -16,7 +16,7 @@ from caseledger import llm, models
 from caseledger.config import settings
 from caseledger.corpus import catalog
 from caseledger.reasoning.multihop import analyse
-from caseledger.reasoning.predict import VERDICT_LABELS, baseline_answer, predict
+from caseledger.reasoning.predict import VERDICT_LABELS, baseline_answer, finalise, predict
 from caseledger.retrieval.hybrid import dense_only, hybrid_search, stats as index_stats
 
 app = FastAPI(title="CaseLedger Pipeline")
@@ -81,6 +81,9 @@ def research(req: ResearchRequest):
         method = "hybrid: dense (bge-small) + BM25, RRF fusion, cross-encoder rerank"
 
     verification = _verify(answer, claims)
+    if req.mode == "caseledger":
+        # A verdict resting on citations that did not check out deserves less confidence.
+        prediction = finalise(prediction, verification["summary"])
     timings["verification"] = time.time() - t
     timings["total"] = sum(timings.values())
 
