@@ -1,167 +1,71 @@
 "use client";
 
 import Link from "next/link";
-import { Scale, LogOut, Menu, X } from "lucide-react";
-import { useState, useEffect } from "react";
-import AuthForm from "@/components/AuthForm";
-import { isAuthenticated, logout } from "@/utils/auth";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { useState } from "react";
+import Logo from "@/components/Logo";
 
 export default function Navbar() {
-  const [showLoginForm, setShowLoginForm] = useState(false);
-  const [showSignupForm, setShowSignupForm] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const router = useRouter();
+  const pathname = usePathname();
+  const close = () => setMobileMenuOpen(false);
 
-  // Check authentication status on component mount and when auth state changes
-  useEffect(() => {
-    setIsLoggedIn(isAuthenticated());
+  const linkCls = (active: boolean) =>
+    `block py-2 text-[15px] transition-colors ${
+      active ? "text-ink" : "text-ink-2 hover:text-ink"
+    }`;
 
-    // Listen for storage events (for when logout happens in another tab)
-    const handleStorageChange = () => {
-      setIsLoggedIn(isAuthenticated());
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
-
-  const handleLogout = () => {
-    logout();
-    setIsLoggedIn(false);
-    setMobileMenuOpen(false);
-  };
-
-  // Navbar links
   const navLinks = (
     <>
-      <Link
-        href="/"
-        className="navbar-home text-gray-300 text-lg font-medium hover:text-legal-gold transition-colors relative group block py-2 px-2 md:px-0"
-      >
+      <Link href="/" onClick={close} className={`navbar-home ${linkCls(pathname === "/")}`}>
         Home
       </Link>
-      <Link
-        href="/#features"
-        className="navbar-features text-gray-300 text-lg font-medium hover:text-legal-gold transition-colors relative group block py-2 px-2 md:px-0"
-      >
-        Features
-      </Link>
-      <Link
-        href="/search"
-        className="navbar-search text-gray-300 text-lg font-medium hover:text-legal-gold transition-colors relative group block py-2 px-2 md:px-0"
-      >
-        Search
+      <Link href="/#features" onClick={close} className={`navbar-features ${linkCls(false)}`}>
+        How it works
       </Link>
       <Link
         href="/research"
-        className="navbar-research text-gray-300 text-lg font-medium hover:text-legal-gold transition-colors relative group block py-2 px-2 md:px-0"
+        onClick={close}
+        className={`navbar-research group inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-[15px] font-medium transition-colors ${
+          pathname === "/research"
+            ? "border-brass bg-brass text-bg"
+            : "border-brass/60 text-brass hover:bg-brass hover:text-bg"
+        }`}
       >
         Research
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
-      {isLoggedIn ? (
-        <>
-          <Link
-            href="/dashboard"
-            className="navbar-dashboard text-gray-300 text-lg font-medium hover:text-legal-gold transition-colors relative group block py-2 px-2 md:px-0"
-          >
-            Dashboard
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="navbar-logout flex items-center gap-1.5 px-5 py-2 cursor-pointer text-white bg-legal-gold hover:bg-legal-gold/90 rounded-xl font-medium transition-colors relative group overflow-hidden w-full md:w-auto mt-2 md:mt-0"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>Logout</span>
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            onClick={() => {
-              setShowLoginForm(true);
-              setMobileMenuOpen(false);
-            }}
-            className="navbar-login text-gray-300 text-lg cursor-pointer font-medium transition-colors relative group block py-2 px-2 md:px-0 w-full md:w-auto"
-          >
-            Login
-          </button>
-          <button
-            onClick={() => {
-              setShowSignupForm(true);
-              setMobileMenuOpen(false);
-            }}
-            className="navbar-signup text-gray-300 text-lg font-medium cursor-pointer transition-colors relative group block py-2 px-2 md:px-0 w-full md:w-auto"
-          >
-            Sign Up
-          </button>
-        </>
-      )}
     </>
   );
 
   return (
     <>
-      <nav className="w-full bg-black/30 backdrop-blur-lg shadow-md py-2 px-4 md:px-8 flex items-center justify-between fixed top-0 gap-4 z-40">
-        <div className="flex items-center gap-3">
-          <div>
-            <Scale className="h-7 w-7 text-legal-gold" />
-          </div>
-          <span className="text-white text-xl font-bold tracking-wide select-none">
-            CaseLedger
-          </span>
+      <nav className="fixed top-0 z-40 w-full border-b border-rule bg-bg/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link href="/" onClick={close} className="flex items-center gap-2.5 text-ink">
+            <Logo className="h-6 w-6 text-brass" />
+            <span className="select-none font-serif text-[1.35rem] leading-none tracking-tight">
+              CaseLedger
+            </span>
+          </Link>
+          {/* Desktop nav */}
+          <div className="hidden items-center gap-8 md:flex">{navLinks}</div>
+          {/* Hamburger menu button */}
+          <button
+            className="p-2 text-ink-2 hover:text-ink md:hidden"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">{navLinks}</div>
-        {/* Hamburger menu button */}
-        <button
-          className="md:hidden text-gray-300 hover:text-legal-gold focus:outline-none p-2"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-        >
-          {mobileMenuOpen ? (
-            <X className="h-7 w-7" />
-          ) : (
-            <Menu className="h-7 w-7" />
-          )}
-        </button>
       </nav>
       {/* Mobile menu overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-30 bg-black/80 flex flex-col items-center justify-start pt-20 px-4 md:hidden animate-fade-in">
-          <div className="w-full flex flex-col gap-2 items-center">
-            {navLinks}
-          </div>
+        <div className="fixed inset-0 z-30 bg-bg px-5 pt-24 md:hidden">
+          <div className="flex flex-col items-start gap-4 border-t border-rule pt-6">{navLinks}</div>
         </div>
-      )}
-      {showLoginForm && (
-        <AuthForm
-          mode="login"
-          onClose={() => {
-            setShowLoginForm(false);
-            setIsLoggedIn(isAuthenticated());
-          }}
-          onSuccess={() => {
-            setShowLoginForm(false);
-            setIsLoggedIn(isAuthenticated());
-            router.push("/dashboard");
-          }}
-        />
-      )}
-      {showSignupForm && (
-        <AuthForm
-          mode="signup"
-          onClose={() => {
-            setShowSignupForm(false);
-            setIsLoggedIn(isAuthenticated());
-          }}
-          onSuccess={() => {
-            setShowSignupForm(false);
-            setIsLoggedIn(isAuthenticated());
-            router.push("/dashboard");
-          }}
-        />
       )}
     </>
   );

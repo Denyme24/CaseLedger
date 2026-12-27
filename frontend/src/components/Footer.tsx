@@ -1,115 +1,41 @@
-"use client";
-
 import Link from "next/link";
-import { Facebook, Twitter, Linkedin, ArrowRight } from "lucide-react";
+import Logo from "@/components/Logo";
 
 export default function Footer() {
   return (
-    <footer className="bg-black text-gray-300 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          {/* About Section */}
-          <div className="space-y-4">
-            <h3 className="text-2xl font-bold text-white">CaseLedger</h3>
-            <p className="text-gray-300 leading-relaxed">
-              Empowering legal professionals and the public with AI-powered legal research and case analysis across all domains of law.
-            </p>
-            <div className="flex space-x-4">
-              <a
-                href="#"
-                className="text-gray-400 hover:text-legal-gold transition-colors"
-              >
-                <Facebook className="h-6 w-6" />
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 hover:text-legal-gold transition-colors"
-              >
-                <Twitter className="h-6 w-6" />
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 hover:text-legal-gold transition-colors"
-              >
-                <Linkedin className="h-6 w-6" />
-              </a>
+    <footer className="border-t border-rule bg-bg text-ink-2">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-md">
+            <div className="flex items-center gap-2.5 text-ink">
+              <Logo className="h-6 w-6 text-brass" />
+              <span className="font-serif text-[1.35rem] leading-none tracking-tight">CaseLedger</span>
             </div>
+            <p className="mt-4 leading-relaxed">
+              Verified citation and outcome intelligence for Indian case law. Every cited precedent
+              is checked against the judgment itself.
+            </p>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-lg font-semibold text-white mb-4">
-              Quick Links
-            </h4>
-            <ul className="space-y-3">
-              <li>
-                <Link
-                  href="/search"
-                  className="text-gray-300 hover:text-legal-gold transition-colors flex items-center group"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2 text-legal-gold/70 group-hover:translate-x-1 transition-transform" />
-                  Search Cases
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/saved"
-                  className="text-gray-300 hover:text-legal-gold transition-colors flex items-center group"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2 text-legal-gold/70 group-hover:translate-x-1 transition-transform" />
-                  Saved Cases
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard"
-                  className="text-gray-300 hover:text-legal-gold transition-colors flex items-center group"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2 text-legal-gold/70 group-hover:translate-x-1 transition-transform" />
-                  Dashboard
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h4 className="text-lg font-semibold text-white mb-4">Legal</h4>
-            <ul className="space-y-3">
-              <li>
-                <Link
-                  href="/privacy"
-                  className="text-gray-300 hover:text-legal-gold transition-colors flex items-center group"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2 text-legal-gold/70 group-hover:translate-x-1 transition-transform" />
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/terms"
-                  className="text-gray-300 hover:text-legal-gold transition-colors flex items-center group"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2 text-legal-gold/70 group-hover:translate-x-1 transition-transform" />
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-gray-300 hover:text-legal-gold transition-colors flex items-center group"
-                >
-                  <ArrowRight className="h-4 w-4 mr-2 text-legal-gold/70 group-hover:translate-x-1 transition-transform" />
-                  Contact Us
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <nav aria-label="Footer" className="flex gap-8 text-[15px]">
+            <Link href="/" className="transition-colors hover:text-ink">
+              Home
+            </Link>
+            <Link href="/#features" className="transition-colors hover:text-ink">
+              How it works
+            </Link>
+            <Link href="/research" className="transition-colors hover:text-ink">
+              Research
+            </Link>
+          </nav>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-gray-800 text-center">
-          <p className="text-gray-400 text-sm">
-            © {new Date().getFullYear()} CaseLedger. All rights reserved.
+        <div className="mt-10 flex flex-col gap-2 border-t border-rule pt-6 text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="figures text-xs">
+            Supreme Court of India judgments, sourced from Indian Kanoon
+          </p>
+          <p className="figures text-xs">
+            A research aid, not legal advice · © {new Date().getFullYear()} CaseLedger
           </p>
         </div>
       </div>

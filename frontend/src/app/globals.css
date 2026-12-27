@@ -1,11 +1,50 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* CaseLedger design tokens                                            */
+/* A ledger at night: green-black paper, ivory ink, brass for emphasis. */
+/* ------------------------------------------------------------------ */
+
+@theme {
+  --color-bg: #0b0f0d;
+  --color-surface: #111612;
+  --color-raised: #181e19;
+
+  --color-ink: #efe9da;
+  --color-ink-2: #c2bdad;
+  --color-ink-3: #8f8d80;
+
+  --color-rule: rgb(239 233 218 / 0.12);
+  --color-rule-strong: rgb(239 233 218 / 0.26);
+
+  --color-brass: #d6ae58;
+  --color-brass-deep: #a98530;
+
+  /* Citation status. Unverified is pushed towards orange so it never reads as brass. */
+  --color-verified: #6fc79c;
+  --color-unverified: #ee9450;
+  --color-fabricated: #f06e64;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Colours still used by the older pages (admin, dashboard, ...). */
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: #0b0f0d;
+  --foreground: #efe9da;
   --primary: #0ea5e9;
   --secondary: #14b8a6;
   --accent: #8b5cf6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #38bdf8;
+    --secondary: #2dd4bf;
+    --accent: #a78bfa;
+  }
 }
 
 @theme inline {
@@ -14,44 +53,129 @@
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #000000;
-    --foreground: #f8fafc;
-    --primary: #38bdf8;
-    --secondary: #2dd4bf;
-    --accent: #a78bfa;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(214 174 88 / 0.3);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-html, body {
-  background-color: #000000;
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  overscroll-behavior: none;
+/* ------------------------------------------------------------------ */
+/* Ledger building blocks                                              */
+/* ------------------------------------------------------------------ */
+
+/* Small uppercase label set in mono: section eyebrows, column heads. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
 }
 
-/* Modern gradient backgrounds */
+/* Display type: large serif with optical sizing and tight tracking. */
+.display {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+/* Citations, scores, timings: tabular mono. */
+.figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The stamp: how a ledger entry is marked Verified / Unverified / Fabricated. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.6rem 0.28rem;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  /* Second, finer line outside the border: the double edge of a rubber stamp. */
+  outline: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 2px;
+}
+
+/* Faint ruled lines behind the hero, like a blank ledger page. */
+.ruled-page {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 39px,
+    rgb(239 233 218 / 0.045) 39px,
+    rgb(239 233 218 / 0.045) 40px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Helpers kept for the older pages                                    */
+/* ------------------------------------------------------------------ */
+
 .bg-gradient-primary {
-  background: linear-gradient(135deg, #D4AF37 0%, #9A7D0A 100%);
+  background: linear-gradient(135deg, #d4af37 0%, #9a7d0a 100%);
 }
 
 .bg-gradient-accent {
-  background: linear-gradient(135deg, #D4AF37 0%, #9A7D0A 100%);
+  background: linear-gradient(135deg, #d4af37 0%, #9a7d0a 100%);
 }
 
-/* Smooth transitions */
 .transition-all {
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 300ms;
 }
 
-/* Modern shadows */
 .shadow-modern {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -62,7 +186,6 @@ html, body {
     0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
-/* Glass effect */
 .glass {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
@@ -75,18 +198,17 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Ensure all scrollable containers have black background */
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
 *::-webkit-scrollbar-track {
-  background: #000000;
+  background: var(--color-bg);
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #333333;
+  background-color: #2b322c;
   border-radius: 20px;
-  border: 3px solid #000000;
+  border: 3px solid var(--color-bg);
 }

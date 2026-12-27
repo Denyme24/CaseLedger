@@ -6,30 +6,25 @@ import { AnimatePresence, motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import {
   AlertTriangle,
+  ArrowRight,
   Bookmark,
   BookmarkCheck,
   BookOpen,
   Brain,
   Check,
   ChevronDown,
-  Clock,
   Copy,
   Database,
   ExternalLink,
-  FileText,
   Gavel,
   Layers,
   Loader2,
   RotateCcw,
-  Scale,
-  Search,
-  ShieldAlert,
   ShieldCheck,
-  ShieldX,
-  Sparkles,
   Timer,
   X,
 } from "lucide-react";
+import Stamp, { STATUS_META } from "@/components/Stamp";
 import {
   API_BASE,
   runResearch,
@@ -53,18 +48,24 @@ const EXAMPLES: { label: string; facts: string; query: string }[] = [
       "Can a conviction under Section 302 IPC be sustained on the last-seen theory when there is a significant time gap between the last sighting and the death, and the chain of circumstantial evidence is incomplete?",
   },
   {
-    label: "S.138 NI Act · notice not served",
-    facts:
-      "The complainant, a supplier, received a cheque of Rs. 4,50,000 from the accused firm towards outstanding dues. The cheque was dishonoured with the remark 'funds insufficient'. The complainant sent a statutory demand notice by registered post to the accused's old business address; it was returned with the endorsement 'addressee left'. No notice was sent to the accused's current address, although it was known to the complainant from later invoices. The complaint was filed after 45 days. The Magistrate convicted the accused; the Sessions Court reversed, holding that notice under Section 138(b) was never served.",
-    query:
-      "Is a complaint under Section 138 of the Negotiable Instruments Act maintainable when the statutory demand notice was sent to an outdated address and returned unserved, and can deemed service be presumed?",
-  },
-  {
     label: "S.498A IPC · anticipatory bail",
     facts:
       "The applicant is the husband's elder sister, married and living in a different city for the last eight years. The wife has lodged an FIR under Sections 498A and 406 IPC and Sections 3 and 4 of the Dowry Prohibition Act against the husband and five relatives, alleging demands for a car and cash. The allegations against the applicant are general and omnibus, with no specific date or incident attributed to her. The applicant has joined the investigation when called and has no criminal antecedents. The Sessions Court rejected her anticipatory bail application.",
     query:
       "Should anticipatory bail under Section 438 CrPC be granted to a distant relative of the husband in a Section 498A IPC dowry-harassment case where the allegations against her are vague and general?",
+  },
+  {
+    label: "S.302 IPC · related eyewitnesses",
+    facts:
+      "The appellants were convicted under Section 302 read with Section 34 IPC for killing the deceased in a land dispute. The only eyewitnesses are the deceased's brother and son. The FIR was lodged 14 hours after the incident though the police station is 3 km away, and the delay is explained only as the family being in shock. A blood-stained axe was recovered at the instance of one appellant and the FSL confirmed human blood of the same group as the deceased. An independent witness named in the FIR turned hostile. The High Court upheld the conviction.",
+    query:
+      "Can a murder conviction be sustained on the testimony of related eyewitnesses when the FIR was delayed by 14 hours and the independent witness turned hostile, but a weapon with matching blood was recovered?",
+  },
+  {
+    label: "Criminal appeal · thin facts",
+    facts:
+      "The appellant was convicted by the trial court. The High Court dismissed his appeal. Some witnesses supported the prosecution and some did not.",
+    query: "Will the Supreme Court allow the appeal?",
   },
 ];
 
@@ -99,74 +100,7 @@ const STAGES = [
   },
 ] as const;
 
-const STATUS_STYLES: Record<
-  CitationStatus,
-  { label: string; badge: string; ring: string; icon: typeof ShieldCheck; text: string }
-> = {
-  VERIFIED: {
-    label: "VERIFIED",
-    badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
-    ring: "border-emerald-500/25",
-    icon: ShieldCheck,
-    text: "text-emerald-300",
-  },
-  UNVERIFIED: {
-    label: "UNVERIFIED",
-    badge: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-    ring: "border-amber-500/25",
-    icon: ShieldAlert,
-    text: "text-amber-300",
-  },
-  FABRICATED: {
-    label: "FABRICATED",
-    badge: "bg-red-500/15 text-red-300 border-red-500/40",
-    ring: "border-red-500/30",
-    icon: ShieldX,
-    text: "text-red-300",
-  },
-};
-
-const VERDICT_STYLES: Record<string, { text: string; bg: string; border: string }> = {
-  ALLOWED: {
-    text: "text-emerald-300",
-    bg: "bg-emerald-500/10",
-    border: "border-emerald-500/40",
-  },
-  DISMISSED: {
-    text: "text-red-300",
-    bg: "bg-red-500/10",
-    border: "border-red-500/40",
-  },
-  PARTLY_ALLOWED: {
-    text: "text-amber-300",
-    bg: "bg-amber-500/10",
-    border: "border-amber-500/40",
-  },
-  UNCERTAIN: {
-    text: "text-gray-300",
-    bg: "bg-gray-500/10",
-    border: "border-gray-500/40",
-  },
-};
-
-const ROLE_STYLES: Record<string, string> = {
-  facts: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-  issue: "bg-violet-500/15 text-violet-300 border-violet-500/30",
-  precedent: "bg-[#E3B448]/15 text-[#E3B448] border-[#E3B448]/30",
-  ratio: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  statute: "bg-teal-500/15 text-teal-300 border-teal-500/30",
-  argument: "bg-orange-500/15 text-orange-300 border-orange-500/30",
-  cdiscource: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  cdiscourse: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-};
-
-function roleClass(role: string) {
-  const key = (role || "").toLowerCase().replace(/[^a-z]/g, "");
-  for (const k of Object.keys(ROLE_STYLES)) {
-    if (key.startsWith(k)) return ROLE_STYLES[k];
-  }
-  return "bg-white/5 text-gray-300 border-white/15";
-}
+const STATUS_ORDER: CitationStatus[] = ["VERIFIED", "UNVERIFIED", "FABRICATED"];
 
 const pct = (v: number | undefined | null) =>
   Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 100);
@@ -174,17 +108,13 @@ const pct = (v: number | undefined | null) =>
 const fmtSec = (ms: number | undefined) =>
   typeof ms === "number" && isFinite(ms) ? `${(ms / 1000).toFixed(1)}s` : "—";
 
-function confidenceColor(p: number) {
-  if (p >= 70) return "#34d399";
-  if (p >= 45) return "#E3B448";
-  return "#f87171";
-}
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
 
-function Card({
+function Panel({
   children,
   className = "",
   delay = 0,
@@ -194,19 +124,18 @@ function Card({
   delay?: number;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      className={`relative bg-gradient-to-br from-[#1A1A1A] to-black rounded-2xl shadow-xl border border-[#CD9A3C]/20 ${className}`}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={`rounded-lg border border-rule bg-surface ${className}`}
     >
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-[#E3B448]/80 to-transparent" />
       {children}
-    </motion.div>
+    </motion.section>
   );
 }
 
-function SectionTitle({
+function PanelHead({
   icon: Icon,
   children,
   right,
@@ -216,102 +145,92 @@ function SectionTitle({
   right?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 mb-5">
-      <span className="h-6 w-1 bg-[#E3B448] rounded-full" />
-      <Icon className="h-5 w-5 text-[#E3B448]" />
-      <h2 className="text-xl font-serif font-medium text-white">{children}</h2>
+    <div className="flex items-center gap-3 border-b border-rule px-6 py-4 md:px-8">
+      <Icon className="h-[18px] w-[18px] shrink-0 text-brass" />
+      <h2 className="font-serif text-[1.45rem] leading-none text-ink">{children}</h2>
       {right && <div className="ml-auto">{right}</div>}
     </div>
   );
 }
 
-function ConfidenceRing({ value }: { value: number }) {
-  const p = pct(value);
-  const r = 62;
-  const c = 2 * Math.PI * r;
-  const color = confidenceColor(p);
-  return (
-    <div className="relative w-40 h-40 shrink-0">
-      <svg viewBox="0 0 160 160" className="w-full h-full -rotate-90">
-        <circle cx="80" cy="80" r={r} stroke="rgba(255,255,255,0.08)" strokeWidth="12" fill="none" />
-        <motion.circle
-          cx="80"
-          cy="80"
-          r={r}
-          stroke={color}
-          strokeWidth="12"
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - p / 100) }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-bold text-white tabular-nums">{p}%</span>
-        <span className="text-[11px] uppercase tracking-[0.2em] text-gray-400 mt-1">
-          confidence
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: CitationStatus }) {
-  const s = STATUS_STYLES[status] ?? STATUS_STYLES.UNVERIFIED;
-  const Icon = s.icon;
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold tracking-wider ${s.badge}`}
-    >
-      <Icon className="h-3.5 w-3.5" />
-      {s.label}
-    </span>
-  );
-}
-
-function RoleBadge({ role }: { role: string }) {
+/** Neutral tag for the rhetorical role of a passage (Facts, Precedent, Reasoning...). */
+function RoleTag({ role }: { role: string }) {
   if (!role) return null;
   return (
-    <span className={`inline-flex px-2 py-0.5 rounded border text-[11px] font-medium ${roleClass(role)}`}>
+    <span className="figures inline-flex rounded-[3px] border border-rule-strong px-1.5 py-0.5 text-[0.68rem] uppercase tracking-wider text-ink-2">
       {role}
     </span>
   );
 }
 
+function Meter({ value, className = "bg-brass" }: { value: number; className?: string }) {
+  return (
+    <div className="h-1 w-full overflow-hidden rounded-full bg-rule">
+      <motion.div
+        className={`h-full rounded-full ${className}`}
+        initial={{ width: 0 }}
+        animate={{ width: `${value}%` }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      />
+    </div>
+  );
+}
+
+/** Proportional bar of Verified / Unverified / Fabricated counts. */
+function StatusBar({ counts }: { counts: Record<CitationStatus, number> }) {
+  const total = STATUS_ORDER.reduce((n, s) => n + counts[s], 0);
+  if (total === 0) return null;
+  return (
+    <div
+      className="flex h-2.5 gap-[3px]"
+      role="img"
+      aria-label={`${counts.VERIFIED} verified, ${counts.UNVERIFIED} unverified, ${counts.FABRICATED} fabricated`}
+    >
+      {STATUS_ORDER.filter((s) => counts[s] > 0).map((s) => (
+        <div
+          key={s}
+          style={{ width: `${(counts[s] / total) * 100}%` }}
+          className={`rounded-[2px] ${STATUS_META[s].bg}`}
+        />
+      ))}
+    </div>
+  );
+}
+
 const markdownComponents: React.ComponentProps<typeof ReactMarkdown>["components"] = {
-  p: ({ children }) => <p className="mb-6 text-gray-200 leading-relaxed">{children}</p>,
+  p: ({ children }) => (
+    <p className="mb-5 font-serif text-[1.12rem] leading-[1.75] text-ink/90">{children}</p>
+  ),
   h1: ({ children }) => (
-    <h1 className="text-2xl font-serif font-bold mb-6 text-[#E3B448]">{children}</h1>
+    <h1 className="mb-4 mt-8 font-serif text-[1.7rem] leading-tight text-ink first:mt-0">{children}</h1>
   ),
   h2: ({ children }) => (
-    <h2 className="text-xl font-serif font-bold mb-4 text-[#E3B448]">{children}</h2>
+    <h2 className="mb-3 mt-8 font-serif text-[1.45rem] leading-tight text-ink first:mt-0">{children}</h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-lg font-serif font-bold mb-3 text-[#E3B448]/90">{children}</h3>
+    <h3 className="mb-3 mt-7 font-serif text-[1.25rem] leading-tight text-ink first:mt-0">{children}</h3>
   ),
   ul: ({ children }) => (
-    <ul className="list-disc list-inside mb-6 space-y-2 text-gray-200">{children}</ul>
+    <ul className="mb-5 list-disc space-y-2 pl-5 font-serif text-[1.12rem] leading-[1.7] text-ink/90 marker:text-brass">
+      {children}
+    </ul>
   ),
   ol: ({ children }) => (
-    <ol className="list-decimal list-inside mb-6 space-y-2 text-gray-200">{children}</ol>
-  ),
-  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-  blockquote: ({ children }) => (
-    <blockquote className="border-l-4 border-[#E3B448]/40 pl-4 italic my-4 text-gray-300">
+    <ol className="mb-5 list-decimal space-y-2 pl-5 font-serif text-[1.12rem] leading-[1.7] text-ink/90 marker:text-brass">
       {children}
-    </blockquote>
+    </ol>
   ),
-  strong: ({ children }) => (
-    <strong className="font-semibold text-[#E3B448]/80">{children}</strong>
+  li: ({ children }) => <li className="pl-1">{children}</li>,
+  blockquote: ({ children }) => (
+    <blockquote className="my-5 border-l-2 border-brass/50 pl-5 italic text-ink-2">{children}</blockquote>
   ),
+  strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
   a: ({ children, href }) => (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-[#E3B448] underline hover:text-[#E3B448]/80 transition-colors"
+      className="text-brass underline decoration-brass/50 underline-offset-4 transition-colors hover:decoration-brass"
     >
       {children}
     </a>
@@ -332,20 +251,25 @@ function PipelineProgress({
   onCancel: () => void;
 }) {
   const active = STAGES.findIndex((s) => elapsed < s.until);
+  const ref = useRef<HTMLDivElement | null>(null);
+  // The form is tall, so bring the progress panel into view when a run starts.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
   return (
-    <Card className="p-6 md:p-8">
-      <div className="flex flex-wrap items-center gap-3 mb-6">
-        <Loader2 className="h-5 w-5 text-[#E3B448] animate-spin" />
-        <h2 className="text-xl font-serif text-white">
+    <Panel>
+      <div ref={ref} className="flex flex-wrap items-center gap-3 border-b border-rule px-6 py-4 md:px-8">
+        <Loader2 className="h-[18px] w-[18px] animate-spin text-brass" />
+        <h2 className="font-serif text-[1.45rem] leading-none text-ink">
           Running {mode === "caseledger" ? "CaseLedger" : "Baseline RAG"} pipeline
         </h2>
-        <span className="ml-auto inline-flex items-center gap-1.5 text-sm text-gray-300 tabular-nums">
-          <Timer className="h-4 w-4 text-[#E3B448]" />
+        <span className="figures ml-auto inline-flex items-center gap-2 text-sm text-ink-2">
+          <Timer className="h-4 w-4 text-ink-3" />
           {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
         </span>
       </div>
 
-      <ol className="space-y-3">
+      <ol className="grid gap-px bg-rule lg:grid-cols-4">
         {STAGES.map((s, i) => {
           const done = i < active;
           const current = i === active;
@@ -353,72 +277,59 @@ function PipelineProgress({
           return (
             <li
               key={s.key}
-              className={`flex items-start gap-4 p-4 rounded-xl border transition-all ${
-                current
-                  ? "border-[#E3B448]/50 bg-[#E3B448]/10"
-                  : done
-                  ? "border-emerald-500/20 bg-emerald-500/5"
-                  : "border-white/5 bg-white/[0.02]"
-              }`}
+              className={`relative bg-surface px-6 py-6 md:px-8 lg:px-6 ${current ? "bg-raised" : ""}`}
             >
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
-                  current
-                    ? "border-[#E3B448] text-[#E3B448]"
-                    : done
-                    ? "border-emerald-400/60 text-emerald-300"
-                    : "border-white/10 text-gray-500"
+              <span
+                className={`absolute inset-x-0 top-0 h-0.5 ${
+                  current ? "bg-brass" : done ? "bg-verified" : "bg-transparent"
                 }`}
-              >
-                {done ? (
-                  <Check className="h-4 w-4" />
-                ) : current ? (
-                  <Icon className="h-4 w-4 animate-pulse" />
-                ) : (
-                  <Icon className="h-4 w-4" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p
-                  className={`font-medium ${
-                    current ? "text-[#E3B448]" : done ? "text-emerald-200" : "text-gray-400"
+              />
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`figures text-xs ${
+                    current ? "text-brass" : done ? "text-verified" : "text-ink-3"
                   }`}
                 >
-                  {i + 1}. {s.title}
-                </p>
-                <p className="text-sm text-gray-400">{s.desc}</p>
-              </div>
-              {current && (
-                <span className="ml-auto self-center text-xs text-[#E3B448]/80 whitespace-nowrap">
-                  in progress…
+                  {num(i)}
                 </span>
-              )}
+                {done ? (
+                  <Check className="h-4 w-4 text-verified" />
+                ) : (
+                  <Icon
+                    className={`h-4 w-4 ${current ? "animate-pulse text-brass" : "text-ink-3"}`}
+                  />
+                )}
+                {current && <span className="eyebrow ml-auto text-brass">in progress</span>}
+                {done && <span className="eyebrow ml-auto text-verified">done</span>}
+              </div>
+              <p
+                className={`mt-4 font-serif text-xl leading-tight ${
+                  current || done ? "text-ink" : "text-ink-3"
+                }`}
+              >
+                {s.title}
+              </p>
+              <p className={`mt-2 text-sm leading-relaxed ${current || done ? "text-ink-2" : "text-ink-3"}`}>
+                {s.desc}
+              </p>
             </li>
           );
         })}
       </ol>
 
-      <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-white/5">
-        <motion.div
-          className="h-full w-1/3 bg-gradient-to-r from-transparent via-[#E3B448] to-transparent"
-          animate={{ x: ["-100%", "300%"] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-6 py-4 text-sm text-ink-3 md:px-8">
         <span>
-          The language model runs locally — a full analysis typically takes 1–3 minutes.
+          The language model runs locally. A full analysis typically takes 1–3 minutes.
         </span>
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 text-gray-400 hover:text-red-300 transition-colors"
+          className="inline-flex items-center gap-1.5 text-ink-2 transition-colors hover:text-fabricated"
         >
           <X className="h-4 w-4" /> Cancel
         </button>
       </div>
-    </Card>
+    </Panel>
   );
 }
 
@@ -429,284 +340,382 @@ function PipelineProgress({
 function VerdictCard({ result }: { result: ResearchResponse }) {
   const pred = result.prediction;
   if (!pred) return null;
-  const vs = VERDICT_STYLES[pred.verdict] ?? VERDICT_STYLES.UNCERTAIN;
   const samples = pred.samples ?? [];
   const agreeCount = samples.filter((s) => s === pred.verdict).length;
+  const confidence = pct(pred.confidence);
+  const uncertain = pred.verdict === "UNCERTAIN";
+  // Baseline mode returns no estimate at all; a bare "0%" would read as zero confidence.
+  const estimated = !(uncertain && samples.length === 0 && confidence === 0);
 
   return (
-    <Card className="p-6 md:p-8">
-      <SectionTitle icon={Gavel}>Predicted Outcome</SectionTitle>
-      <div className="flex flex-col md:flex-row md:items-center gap-8">
-        <ConfidenceRing value={pred.confidence} />
-        <div className="flex-1 min-w-0">
-          <span
-            className={`inline-flex items-center px-4 py-1.5 rounded-lg border text-lg font-serif font-semibold ${vs.text} ${vs.bg} ${vs.border}`}
-          >
-            {pred.verdict_label || pred.verdict.replace("_", " ")}
-          </span>
-          {pred.summary && (
-            <p className="mt-4 text-gray-200 leading-relaxed">{pred.summary}</p>
-          )}
-          <p className="mt-4 text-sm text-gray-400">
-            model-stated{" "}
-            <span className="text-white font-medium">{pct(pred.stated_confidence)}%</span>
-            {samples.length > 0 && (
-              <>
-                {" · "}self-consistency agreement{" "}
-                <span className="text-white font-medium">{pct(pred.agreement)}%</span>{" "}
-                ({agreeCount}/{samples.length} samples)
-              </>
-            )}
-          </p>
-          {samples.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {samples.map((s, i) => {
-                const st = VERDICT_STYLES[s] ?? VERDICT_STYLES.UNCERTAIN;
-                return (
-                  <span
-                    key={i}
-                    title={`Sample ${i + 1}`}
-                    className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${st.text} ${st.bg} ${st.border}`}
-                  >
-                    {s.replace("_", " ")}
-                  </span>
-                );
-              })}
-            </div>
+    <Panel>
+      <PanelHead icon={Gavel}>Predicted Outcome</PanelHead>
+      <div className="grid lg:grid-cols-12">
+        {/* Confidence */}
+        <div className="border-b border-rule p-6 md:p-8 lg:col-span-3 lg:border-b-0 lg:border-r">
+          <p className="eyebrow">Confidence</p>
+          {estimated ? (
+            <>
+              <p className="mt-3 font-serif text-[5.5rem] leading-[0.85] tracking-tight text-ink">
+                {confidence}
+                <span className="ml-1 text-4xl text-ink-3">%</span>
+              </p>
+              <div className="mt-5">
+                <Meter value={confidence} />
+              </div>
+              <dl className="mt-6 space-y-3 text-sm">
+                <div>
+                  <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                    <dt className="text-ink-2">Model-stated</dt>
+                    <dd className="figures text-ink">{pct(pred.stated_confidence)}%</dd>
+                  </div>
+                  <Meter value={pct(pred.stated_confidence)} className="bg-ink-3" />
+                </div>
+                {samples.length > 0 && (
+                  <div>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                      <dt className="text-ink-2">Sample agreement</dt>
+                      <dd className="figures text-ink">{pct(pred.agreement)}%</dd>
+                    </div>
+                    <Meter value={pct(pred.agreement)} className="bg-ink-3" />
+                  </div>
+                )}
+              </dl>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 font-serif text-[5.5rem] leading-[0.85] tracking-tight text-ink-3">—</p>
+              <p className="mt-5 text-sm leading-relaxed text-ink-3">No confidence was estimated for this run.</p>
+            </>
           )}
         </div>
+
+        {/* Verdict */}
+        <div className={`p-6 md:p-8 ${samples.length > 0 ? "lg:col-span-6" : "lg:col-span-9"}`}>
+          <p className="eyebrow">Verdict</p>
+          <p
+            className={`display mt-3 text-[2rem] leading-[1.12] sm:text-[2.5rem] ${
+              uncertain ? "text-ink-2" : "text-ink"
+            }`}
+          >
+            {pred.verdict_label || pred.verdict.replace("_", " ")}
+          </p>
+          {pred.summary && (
+            <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-ink-2">{pred.summary}</p>
+          )}
+        </div>
+
+        {/* Self-consistency samples */}
+        {samples.length > 0 && (
+          <div className="border-t border-rule p-6 md:p-8 lg:col-span-3 lg:border-l lg:border-t-0">
+            <p className="eyebrow">Self-consistency</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-2">
+              <span className="font-serif text-3xl leading-none text-ink">
+                {agreeCount} of {samples.length}
+              </span>{" "}
+              samples agree
+            </p>
+            <ol className="mt-5 border-t border-rule">
+              {samples.map((s, i) => {
+                const agrees = s === pred.verdict;
+                return (
+                  <li
+                    key={i}
+                    title={`Sample ${i + 1}`}
+                    className="figures flex items-center gap-3 border-b border-rule py-2 text-xs uppercase tracking-wider"
+                  >
+                    <span className="text-ink-3">{num(i)}</span>
+                    <span className={agrees ? "text-ink" : "text-ink-3"}>{s.replace("_", " ")}</span>
+                    <span
+                      className={`ml-auto h-2 w-2 rounded-full ${
+                        agrees ? "bg-brass" : "border border-ink-3"
+                      }`}
+                    />
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
       </div>
-    </Card>
+    </Panel>
   );
 }
 
-function CitationItem({ c }: { c: CitationCheck }) {
-  const [open, setOpen] = useState(false);
-  const s = STATUS_STYLES[c.status] ?? STATUS_STYLES.UNVERIFIED;
+function summarise(result: ResearchResponse) {
+  const citations = result.citations ?? [];
   return (
-    <li className={`rounded-xl border ${s.ring} bg-black/50 p-4`}>
-      <div className="flex flex-wrap items-start gap-3">
-        <StatusBadge status={c.status} />
-        <div className="min-w-0 flex-1">
-          <p className="font-serif text-white leading-snug">{c.case_name || "Unnamed case"}</p>
-          {c.citation && <p className="text-xs text-gray-400 mt-0.5">{c.citation}</p>}
-        </div>
-      </div>
-      {c.proposition && (
-        <p className="mt-3 text-sm text-gray-300">
-          <span className="text-gray-500">Cited for: </span>
-          {c.proposition}
-        </p>
-      )}
-      {c.explanation && <p className={`mt-2 text-sm ${s.text}`}>{c.explanation}</p>}
+    result.verification_summary ?? {
+      total: citations.length,
+      verified: citations.filter((c) => c.status === "VERIFIED").length,
+      unverified: citations.filter((c) => c.status === "UNVERIFIED").length,
+      fabricated: citations.filter((c) => c.status === "FABRICATED").length,
+    }
+  );
+}
 
-      {(c.evidence || c.matched_case) && (
-        <div className="mt-3">
-          <div className="flex flex-wrap items-center gap-4">
-            {c.evidence && (
-              <button
-                type="button"
-                onClick={() => setOpen((o) => !o)}
-                className="inline-flex items-center gap-1 text-xs text-[#E3B448] hover:text-[#E3B448]/80"
-              >
-                <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
-                {open ? "Hide" : "Show"} evidence passage
-              </button>
-            )}
-            {c.matched_case?.url && (
-              <a
-                href={c.matched_case.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-gray-300 hover:text-[#E3B448]"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                {c.matched_case.case_name || "Matched judgment"}
-                {c.matched_case.year ? ` (${c.matched_case.year})` : ""}
-              </a>
-            )}
+/** Counts and proportions, shown at the top of the ledger. */
+function VerificationSummary({ result }: { result: ResearchResponse }) {
+  const sum = summarise(result);
+  const counts: Record<CitationStatus, number> = {
+    VERIFIED: sum.verified,
+    UNVERIFIED: sum.unverified,
+    FABRICATED: sum.fabricated,
+  };
+  return (
+    <div className="grid items-end gap-8 border-b border-rule p-6 md:p-8 lg:grid-cols-12">
+      <dl className="grid grid-cols-3 lg:col-span-6">
+        {STATUS_ORDER.map((s, i) => (
+          <div key={s} className={i > 0 ? "border-l border-rule pl-5 md:pl-7" : "pr-5"}>
+            <dd className={`font-serif text-[4.25rem] leading-[0.85] tracking-tight ${STATUS_META[s].text}`}>
+              {counts[s]}
+            </dd>
+            <dt className="eyebrow mt-4 text-ink-2">{STATUS_META[s].label}</dt>
           </div>
-          <AnimatePresence initial={false}>
-            {open && c.evidence && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="overflow-hidden"
-              >
-                <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <RoleBadge role={c.evidence.role} />
-                    <span className="text-[11px] text-gray-500">
-                      match score {c.evidence.score?.toFixed?.(3) ?? c.evidence.score}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-line">
-                    “{c.evidence.text}”
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        ))}
+      </dl>
+      <div className="lg:col-span-6">
+        <StatusBar counts={counts} />
+        <p className="mt-4 text-sm leading-relaxed text-ink-3">
+          Each cited case is looked up in the knowledge base, and its judgment text is read to
+          confirm the claim.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CitationItem({ c, index }: { c: CitationCheck; index: number }) {
+  const [open, setOpen] = useState(false);
+  const s = STATUS_META[c.status] ?? STATUS_META.UNVERIFIED;
+  return (
+    <li className="flex border-b border-rule last:border-b-0">
+      <span className="figures w-12 shrink-0 border-r border-brass/35 py-6 text-center text-xs text-ink-3 md:w-14">
+        {num(index)}
+      </span>
+      <div className="min-w-0 flex-1 px-5 py-6 md:px-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0 max-w-3xl">
+            <p className="font-serif text-[1.3rem] leading-snug text-ink">
+              {c.case_name || "Unnamed case"}
+            </p>
+            {c.citation && <p className="figures mt-1 text-xs text-ink-3">{c.citation}</p>}
+          </div>
+          <Stamp status={c.status} className="mt-1" />
         </div>
-      )}
+
+        {c.proposition && (
+          <p className="mt-4 max-w-3xl leading-relaxed text-ink-2">
+            <span className="eyebrow mr-2">Cited for</span>
+            {c.proposition}
+          </p>
+        )}
+        {c.explanation && (
+          <p className={`mt-3 max-w-3xl border-l-2 pl-4 text-sm leading-relaxed text-ink-2 ${s.border}`}>
+            {c.explanation}
+          </p>
+        )}
+
+        {(c.evidence || c.matched_case) && (
+          <div className="mt-4">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {c.evidence && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => !o)}
+                  className="inline-flex items-center gap-1.5 text-sm text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+                  {open ? "Hide" : "Show"} evidence passage
+                </button>
+              )}
+              {c.matched_case?.url && (
+                <a
+                  href={c.matched_case.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  {c.matched_case.case_name || "Matched judgment"}
+                  {c.matched_case.year ? ` (${c.matched_case.year})` : ""}
+                </a>
+              )}
+            </div>
+            <AnimatePresence initial={false}>
+              {open && c.evidence && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-4 max-w-3xl rounded-md border border-rule bg-bg p-5">
+                    <div className="mb-3 flex items-center gap-3">
+                      <RoleTag role={c.evidence.role} />
+                      <span className="figures text-xs text-ink-3">
+                        match score {c.evidence.score?.toFixed?.(3) ?? c.evidence.score}
+                      </span>
+                    </div>
+                    <p className="whitespace-pre-line font-serif text-[1.05rem] leading-relaxed text-ink-2">
+                      “{c.evidence.text}”
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
     </li>
   );
 }
 
-function CitationPanel({ result }: { result: ResearchResponse }) {
+function CitationLedger({ result }: { result: ResearchResponse }) {
   const citations = result.citations ?? [];
-  const sum = result.verification_summary ?? {
-    total: citations.length,
-    verified: citations.filter((c) => c.status === "VERIFIED").length,
-    unverified: citations.filter((c) => c.status === "UNVERIFIED").length,
-    fabricated: citations.filter((c) => c.status === "FABRICATED").length,
-  };
-  const stats = [
-    { label: "Verified", n: sum.verified, cls: "text-emerald-300 border-emerald-500/30 bg-emerald-500/5" },
-    { label: "Unverified", n: sum.unverified, cls: "text-amber-300 border-amber-500/30 bg-amber-500/5" },
-    { label: "Fabricated", n: sum.fabricated, cls: "text-red-300 border-red-500/30 bg-red-500/5" },
-  ];
+  const total = summarise(result).total;
   return (
-    <Card className="p-6 md:p-8" delay={0.1}>
-      <SectionTitle
+    <Panel delay={0.1}>
+      <PanelHead
         icon={ShieldCheck}
-        right={<span className="text-sm text-gray-400">{sum.total} citation{sum.total === 1 ? "" : "s"} checked</span>}
+        right={
+          <span className="figures text-xs text-ink-3">
+            {total} citation{total === 1 ? "" : "s"} checked
+          </span>
+        }
       >
         Citation Verification
-      </SectionTitle>
-      <div className="grid grid-cols-3 gap-3 mb-6">
-        {stats.map((s) => (
-          <div key={s.label} className={`rounded-xl border p-4 text-center ${s.cls}`}>
-            <div className="text-3xl font-bold tabular-nums">{s.n}</div>
-            <div className="text-xs uppercase tracking-wider mt-1 opacity-80">{s.label}</div>
-          </div>
-        ))}
-      </div>
+      </PanelHead>
+      <VerificationSummary result={result} />
       {citations.length === 0 ? (
-        <p className="text-sm text-gray-400">No case citations were extracted from the answer.</p>
+        <p className="p-6 text-sm text-ink-3 md:p-8">
+          No case citations were extracted from the answer.
+        </p>
       ) : (
-        <ul className="space-y-3">
+        <ol>
           {citations.map((c, i) => (
-            <CitationItem key={c.id || i} c={c} />
+            <CitationItem key={c.id || i} c={c} index={i} />
           ))}
-        </ul>
+        </ol>
       )}
-    </Card>
+    </Panel>
   );
 }
 
 function ReasoningSteps({ result }: { result: ResearchResponse }) {
   const issues = result.analysis?.issues ?? [];
   return (
-    <Card className="p-6 md:p-8" delay={0.15}>
-      <SectionTitle icon={Brain}>Multi-hop Reasoning</SectionTitle>
+    <Panel delay={0.15}>
+      <PanelHead icon={Brain}>Multi-hop Reasoning</PanelHead>
       {issues.length === 0 ? (
-        <p className="text-sm text-gray-400">
+        <p className="p-6 text-sm text-ink-3 md:p-8">
           {result.mode === "baseline"
-            ? "Baseline RAG answers in a single pass — no structured issue decomposition."
+            ? "Baseline RAG answers in a single pass, with no structured issue decomposition."
             : "No structured issues were returned for this query."}
         </p>
       ) : (
-        <ol className="relative">
+        <ol>
           {issues.map((iss, i) => (
-            <li key={i} className="relative pl-12 pb-8 last:pb-0">
-              {i < issues.length - 1 && (
-                <span className="absolute left-[15px] top-9 bottom-0 w-px bg-gradient-to-b from-[#E3B448]/60 to-[#E3B448]/5" />
-              )}
-              <span className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#E3B448]/60 bg-[#E3B448]/10 text-sm font-semibold text-[#E3B448]">
-                {i + 1}
-              </span>
-              <p className="font-serif text-lg text-white leading-snug">{iss.issue}</p>
+            <li
+              key={i}
+              className="grid gap-x-8 gap-y-4 border-b border-rule px-6 py-7 last:border-b-0 md:grid-cols-12 md:px-8"
+            >
+              <div className="md:col-span-5">
+                <p className="figures text-xs text-brass">Issue {num(i)}</p>
+                <p className="mt-2 font-serif text-[1.35rem] leading-snug text-ink">{iss.issue}</p>
 
-              {iss.applicable_law?.length > 0 && (
-                <div className="mt-3">
-                  <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1.5">
-                    Applicable law
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {iss.applicable_law.map((law, j) => (
-                      <span
-                        key={j}
-                        className="px-2.5 py-1 rounded-md border border-teal-500/30 bg-teal-500/10 text-xs text-teal-200"
-                      >
-                        {law}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {iss.precedents?.length > 0 && (
-                <div className="mt-3">
-                  <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1.5">
-                    Precedents
-                  </p>
-                  <ul className="space-y-1.5">
-                    {iss.precedents.map((p, j) => (
-                      <li key={j} className="text-sm text-gray-300 flex gap-2">
-                        <BookOpen className="h-4 w-4 mt-0.5 shrink-0 text-[#E3B448]/70" />
-                        <span>
-                          <span className="text-[#E3B448]">{p.case_name}</span>
-                          {p.citation && <span className="text-gray-500"> · {p.citation}</span>}
-                          {p.proposition && <span className="text-gray-400"> — {p.proposition}</span>}
+                {iss.applicable_law?.length > 0 && (
+                  <div className="mt-5">
+                    <p className="eyebrow mb-2">Applicable law</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {iss.applicable_law.map((law, j) => (
+                        <span
+                          key={j}
+                          className="rounded-[3px] border border-rule-strong px-2 py-1 text-xs text-ink-2"
+                        >
+                          {law}
                         </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
-              {iss.reasoning && (
-                <p className="mt-3 text-sm text-gray-300 leading-relaxed border-l-2 border-[#E3B448]/30 pl-3">
-                  {iss.reasoning}
-                </p>
-              )}
+              <div className="md:col-span-7">
+                {iss.precedents?.length > 0 && (
+                  <div>
+                    <p className="eyebrow mb-2">Precedents</p>
+                    <ul className="space-y-3">
+                      {iss.precedents.map((p, j) => (
+                        <li key={j} className="border-l border-brass/35 pl-4 text-sm leading-relaxed">
+                          <span className="font-serif text-[1.05rem] text-ink">{p.case_name}</span>
+                          {p.citation && (
+                            <span className="figures ml-2 text-xs text-ink-3">{p.citation}</span>
+                          )}
+                          {p.proposition && <span className="mt-1 block text-ink-2">{p.proposition}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {iss.reasoning && (
+                  <div className={iss.precedents?.length > 0 ? "mt-5" : ""}>
+                    <p className="eyebrow mb-2">Reasoning</p>
+                    <p className="leading-relaxed text-ink-2">{iss.reasoning}</p>
+                  </div>
+                )}
+              </div>
             </li>
           ))}
         </ol>
       )}
-    </Card>
+    </Panel>
   );
 }
 
-function SourceItem({ ch }: { ch: RetrievedChunk }) {
+function SourceItem({ ch, index }: { ch: RetrievedChunk; index: number }) {
   const [expanded, setExpanded] = useState(false);
   const long = (ch.text || "").length > 320;
   return (
-    <li className="rounded-xl border border-white/10 bg-black/50 p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="font-serif text-white">{ch.case_name || ch.doc_id}</p>
-        {ch.year && <span className="text-xs text-gray-400">({ch.year})</span>}
-        <RoleBadge role={ch.role} />
-        <span className="ml-auto text-[11px] text-gray-500 tabular-nums">
-          score {typeof ch.score === "number" ? ch.score.toFixed(3) : ch.score}
-        </span>
-      </div>
-      {ch.citation && <p className="text-xs text-gray-500 mt-0.5">{ch.citation}</p>}
-      <p className="mt-2 text-sm text-gray-300 leading-relaxed whitespace-pre-line">
-        {expanded || !long ? ch.text : `${ch.text.slice(0, 320)}…`}
-      </p>
-      <div className="mt-2 flex items-center gap-4">
-        {long && (
-          <button
-            type="button"
-            onClick={() => setExpanded((e) => !e)}
-            className="text-xs text-[#E3B448] hover:text-[#E3B448]/80"
-          >
-            {expanded ? "Show less" : "Show more"}
-          </button>
-        )}
-        {ch.url && (
-          <a
-            href={ch.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-gray-300 hover:text-[#E3B448]"
-          >
-            <ExternalLink className="h-3.5 w-3.5" /> Open judgment
-          </a>
-        )}
+    <li className="flex border-b border-rule last:border-b-0">
+      <span className="figures w-12 shrink-0 border-r border-rule py-5 text-center text-xs text-ink-3 md:w-14">
+        {num(index)}
+      </span>
+      <div className="min-w-0 flex-1 px-5 py-5 md:px-8">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="font-serif text-[1.15rem] leading-snug text-ink">{ch.case_name || ch.doc_id}</p>
+          {ch.year && <span className="figures text-xs text-ink-3">({ch.year})</span>}
+          <RoleTag role={ch.role} />
+          <span className="figures ml-auto text-xs text-ink-3">
+            score {typeof ch.score === "number" ? ch.score.toFixed(3) : ch.score}
+          </span>
+        </div>
+        {ch.citation && <p className="figures mt-1 text-xs text-ink-3">{ch.citation}</p>}
+        <p className="mt-3 max-w-4xl whitespace-pre-line font-serif text-[1.02rem] leading-relaxed text-ink-2">
+          {expanded || !long ? ch.text : `${ch.text.slice(0, 320)}…`}
+        </p>
+        <div className="mt-3 flex items-center gap-6">
+          {long && (
+            <button
+              type="button"
+              onClick={() => setExpanded((e) => !e)}
+              className="text-sm text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:decoration-ink"
+            >
+              {expanded ? "Show less" : "Show more"}
+            </button>
+          )}
+          {ch.url && (
+            <a
+              href={ch.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Open judgment
+            </a>
+          )}
+        </div>
       </div>
     </li>
   );
@@ -716,20 +725,22 @@ function SourcesPanel({ result }: { result: ResearchResponse }) {
   const [open, setOpen] = useState(false);
   const chunks = result.retrieval?.chunks ?? [];
   return (
-    <Card className="p-6 md:p-8" delay={0.25}>
+    <Panel delay={0.25}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-3 text-left"
+        aria-expanded={open}
+        className={`flex w-full flex-wrap items-center gap-3 px-6 py-4 text-left md:px-8 ${
+          open ? "border-b border-rule" : ""
+        }`}
       >
-        <span className="h-6 w-1 bg-[#E3B448] rounded-full" />
-        <Layers className="h-5 w-5 text-[#E3B448]" />
-        <h2 className="text-xl font-serif font-medium text-white">Retrieved Sources</h2>
-        <span className="text-sm text-gray-400">
+        <Layers className="h-[18px] w-[18px] shrink-0 text-brass" />
+        <h2 className="font-serif text-[1.45rem] leading-none text-ink">Retrieved Sources</h2>
+        <span className="figures text-xs text-ink-3">
           {chunks.length} passages{result.retrieval?.method ? ` · ${result.retrieval.method}` : ""}
         </span>
         <ChevronDown
-          className={`ml-auto h-5 w-5 text-[#E3B448] transition-transform ${open ? "rotate-180" : ""}`}
+          className={`ml-auto h-5 w-5 text-ink-2 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
       <AnimatePresence initial={false}>
@@ -741,18 +752,61 @@ function SourcesPanel({ result }: { result: ResearchResponse }) {
             className="overflow-hidden"
           >
             {chunks.length === 0 ? (
-              <p className="mt-5 text-sm text-gray-400">No passages were retrieved.</p>
+              <p className="p-6 text-sm text-ink-3 md:p-8">No passages were retrieved.</p>
             ) : (
-              <ul className="mt-5 space-y-3">
+              <ol>
                 {chunks.map((ch, i) => (
-                  <SourceItem key={`${ch.doc_id}-${i}`} ch={ch} />
+                  <SourceItem key={`${ch.doc_id}-${i}`} ch={ch} index={i} />
                 ))}
-              </ul>
+              </ol>
             )}
           </motion.div>
         )}
       </AnimatePresence>
-    </Card>
+    </Panel>
+  );
+}
+
+const TIMING_STAGES = [
+  { key: "retrieval", label: "Retrieval", cls: "bg-ink-3" },
+  { key: "reasoning", label: "Reasoning", cls: "bg-ink-2" },
+  { key: "prediction", label: "Prediction", cls: "bg-brass" },
+  { key: "verification", label: "Verification", cls: "bg-brass-deep" },
+] as const;
+
+/** Where the time went, drawn to scale. */
+function TimingsBar({ timings }: { timings: NonNullable<ResearchResponse["timings_ms"]> }) {
+  const parts = TIMING_STAGES.map((s) => ({ ...s, ms: Number(timings[s.key]) || 0 }));
+  const sum = parts.reduce((n, p) => n + p.ms, 0);
+  return (
+    <div className="pt-2">
+      <div className="mb-3 flex items-baseline justify-between gap-4">
+        <p className="eyebrow">Where the time went</p>
+        <p className="figures text-sm text-ink">total {fmtSec(timings.total)}</p>
+      </div>
+      {sum > 0 && (
+        <div className="flex h-2 gap-[3px]" aria-hidden="true">
+          {parts
+            .filter((p) => p.ms > 0)
+            .map((p) => (
+              <div
+                key={p.key}
+                style={{ width: `${(p.ms / sum) * 100}%` }}
+                className={`rounded-[2px] ${p.cls}`}
+              />
+            ))}
+        </div>
+      )}
+      <ul className="mt-3 flex flex-wrap gap-x-7 gap-y-2">
+        {parts.map((p) => (
+          <li key={p.key} className="flex items-center gap-2 text-sm text-ink-2">
+            <span className={`h-2.5 w-2.5 rounded-[2px] ${p.cls}`} />
+            {p.label}
+            <span className="figures text-ink-3">{fmtSec(timings[p.key])}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -899,161 +953,180 @@ function ResearchInner() {
   };
 
   const inputCls =
-    "w-full bg-black/60 border border-[#CD9A3C]/25 rounded-xl px-4 py-3 text-gray-100 placeholder:text-gray-500 focus:outline-none focus:border-[#E3B448]/70 focus:ring-2 focus:ring-[#E3B448]/20 transition-colors";
+    "w-full rounded-md border border-rule-strong bg-bg px-4 py-3 text-ink placeholder:text-ink-3 transition-colors focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/25 disabled:opacity-60";
+  const fieldLabel = "mb-2.5 flex h-6 items-baseline gap-3 text-[15px] font-medium text-ink";
 
   return (
-    <div className="min-h-screen bg-black text-white pb-16 pt-24">
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-[#CD9A3C]/20 via-black to-black opacity-80" />
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-[#E3B448]/10 via-black to-black opacity-80" />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-bg pb-20 pt-28 text-ink">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
+        <motion.header
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-10 text-center"
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-10 max-w-3xl"
         >
-          <span className="uppercase tracking-[0.3em] text-[#E3B448]/90 text-xs">CaseLedger</span>
-          <h1 className="mt-2 text-3xl md:text-4xl font-serif font-bold text-white">
-            Verified Legal Research
-          </h1>
-          <p className="mt-3 text-gray-300 max-w-2xl mx-auto">
-            Citation and outcome intelligence for Indian case law — grounded in Supreme Court
+          <p className="eyebrow">CaseLedger · Research desk</p>
+          <h1 className="display mt-4 text-[2.6rem] text-ink sm:text-6xl">Verified Legal Research</h1>
+          <p className="mt-5 text-lg leading-relaxed text-ink-2">
+            Citation and outcome intelligence for Indian case law, grounded in Supreme Court
             judgments, with every cited precedent independently verified.
           </p>
-          <div className="mt-4 mx-auto h-px w-48 bg-gradient-to-r from-transparent via-[#E3B448]/80 to-transparent" />
-        </motion.div>
+        </motion.header>
 
         {/* Form */}
-        <Card className="p-6 md:p-8 mb-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#E3B448]" />
-              <span className="text-sm text-gray-400 mr-1">Try an example:</span>
-              {EXAMPLES.map((ex) => (
-                <button
-                  key={ex.label}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setFacts(ex.facts);
-                    setQuery(ex.query);
-                  }}
-                  className="px-3 py-1.5 rounded-full border border-[#E3B448]/30 bg-[#E3B448]/10 text-xs text-[#E3B448] hover:bg-[#E3B448]/20 transition-colors disabled:opacity-50"
-                >
-                  {ex.label}
-                </button>
-              ))}
+        <Panel className="mb-8">
+          <form onSubmit={handleSubmit}>
+            <div className="border-b border-rule p-6 md:p-8">
+              <p className="eyebrow mb-3">Try an example</p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {EXAMPLES.map((ex) => {
+                  const [statute, topic] = ex.label.split(" · ");
+                  const selected = facts === ex.facts && query === ex.query;
+                  return (
+                    <button
+                      key={ex.label}
+                      type="button"
+                      disabled={loading}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setFacts(ex.facts);
+                        setQuery(ex.query);
+                      }}
+                      className={`rounded-md border px-4 py-3 text-left transition-colors disabled:opacity-50 ${
+                        selected
+                          ? "border-brass bg-brass/10"
+                          : "border-rule-strong hover:border-ink-3 hover:bg-raised"
+                      }`}
+                    >
+                      <span className={`figures block text-xs ${selected ? "text-brass" : "text-ink-3"}`}>
+                        {statute}
+                      </span>
+                      <span className="mt-1 block text-[15px] leading-snug text-ink">
+                        {topic ?? statute}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="facts" className="flex items-center gap-2 text-sm font-medium text-gray-200 mb-2">
-                <FileText className="h-4 w-4 text-[#E3B448]" /> Case facts
-              </label>
-              <textarea
-                id="facts"
-                value={facts}
-                onChange={(e) => setFacts(e.target.value)}
-                rows={8}
-                disabled={loading}
-                placeholder="Describe the facts: parties, events, evidence, charges/sections invoked, and the procedural history so far…"
-                className={`${inputCls} resize-y leading-relaxed`}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="query" className="flex items-center gap-2 text-sm font-medium text-gray-200 mb-2">
-                <Search className="h-4 w-4 text-[#E3B448]" /> Legal question
-              </label>
-              <input
-                id="query"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                disabled={loading}
-                placeholder="e.g. Can a conviction rest solely on the last-seen theory?"
-                className={inputCls}
-              />
-            </div>
-
-            <div className="flex flex-col lg:flex-row lg:items-end gap-5">
+            <div className="space-y-7 p-6 md:p-8">
               <div>
-                <p className="text-sm font-medium text-gray-200 mb-2">Mode</p>
-                <div className="inline-flex rounded-xl border border-[#CD9A3C]/25 bg-black/60 p-1">
-                  {(
-                    [
-                      { v: "caseledger", label: "CaseLedger (verified)", icon: ShieldCheck },
-                      { v: "baseline", label: "Baseline RAG (unverified)", icon: Layers },
-                    ] as const
-                  ).map((m) => {
-                    const Icon = m.icon;
-                    const activeMode = mode === m.v;
-                    return (
-                      <button
-                        key={m.v}
-                        type="button"
-                        disabled={loading}
-                        onClick={() => setMode(m.v)}
-                        className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-sm transition-colors ${
-                          activeMode
-                            ? "bg-[#E3B448] text-black font-semibold"
-                            : "text-gray-300 hover:text-white"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {m.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <label htmlFor="facts" className={fieldLabel}>
+                  <span className="figures text-xs text-brass">01</span> Case facts
+                </label>
+                <textarea
+                  id="facts"
+                  value={facts}
+                  onChange={(e) => setFacts(e.target.value)}
+                  rows={8}
+                  disabled={loading}
+                  placeholder="Describe the facts: parties, events, evidence, charges/sections invoked, and the procedural history so far…"
+                  className={`${inputCls} resize-y leading-relaxed`}
+                />
               </div>
 
-              <div className="flex gap-3">
-                <div>
-                  <label htmlFor="yf" className="text-sm font-medium text-gray-200 mb-2 block">
-                    Year from
-                  </label>
-                  <input
-                    id="yf"
-                    type="number"
-                    min={1950}
-                    max={2100}
-                    value={yearFrom}
-                    onChange={(e) => setYearFrom(e.target.value)}
-                    disabled={loading}
-                    placeholder="Any"
-                    className={`${inputCls} w-28 py-2`}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="yt" className="text-sm font-medium text-gray-200 mb-2 block">
-                    Year to
-                  </label>
-                  <input
-                    id="yt"
-                    type="number"
-                    min={1950}
-                    max={2100}
-                    value={yearTo}
-                    onChange={(e) => setYearTo(e.target.value)}
-                    disabled={loading}
-                    placeholder="Any"
-                    className={`${inputCls} w-28 py-2`}
-                  />
-                </div>
+              <div>
+                <label htmlFor="query" className={fieldLabel}>
+                  <span className="figures text-xs text-brass">02</span> Legal question
+                </label>
+                <input
+                  id="query"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  disabled={loading}
+                  placeholder="e.g. Can a conviction rest solely on the last-seen theory?"
+                  className={inputCls}
+                />
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="lg:ml-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-gradient-to-r from-[#E3B448] to-[#CD9A3C] text-black font-semibold shadow-lg shadow-[#E3B448]/10 hover:brightness-110 transition disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Scale className="h-5 w-5" />}
-                {loading ? "Analysing…" : "Run analysis"}
-              </button>
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end">
+                <div>
+                  <p className={fieldLabel}>
+                    <span className="figures text-xs text-brass">03</span> Mode
+                  </p>
+                  <div className="inline-flex h-12 rounded-md border border-rule-strong bg-bg p-1">
+                    {(
+                      [
+                        { v: "caseledger", label: "CaseLedger (verified)", icon: ShieldCheck },
+                        { v: "baseline", label: "Baseline RAG (unverified)", icon: Layers },
+                      ] as const
+                    ).map((m) => {
+                      const Icon = m.icon;
+                      const activeMode = mode === m.v;
+                      return (
+                        <button
+                          key={m.v}
+                          type="button"
+                          disabled={loading}
+                          aria-pressed={activeMode}
+                          onClick={() => setMode(m.v)}
+                          className={`inline-flex items-center gap-2 rounded-[4px] px-3 text-sm transition-colors sm:px-4 ${
+                            activeMode
+                              ? "bg-ink font-semibold text-bg"
+                              : "text-ink-2 hover:text-ink"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                          {m.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <div>
+                    <label htmlFor="yf" className={fieldLabel}>
+                      Year from
+                    </label>
+                    <input
+                      id="yf"
+                      type="number"
+                      min={1950}
+                      max={2100}
+                      value={yearFrom}
+                      onChange={(e) => setYearFrom(e.target.value)}
+                      disabled={loading}
+                      placeholder="Any"
+                      className={`${inputCls} figures h-12 w-28`}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="yt" className={fieldLabel}>
+                      Year to
+                    </label>
+                    <input
+                      id="yt"
+                      type="number"
+                      min={1950}
+                      max={2100}
+                      value={yearTo}
+                      onChange={(e) => setYearTo(e.target.value)}
+                      disabled={loading}
+                      placeholder="Any"
+                      className={`${inputCls} figures h-12 w-28`}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group inline-flex h-12 items-center justify-center gap-2 rounded-md bg-brass px-7 text-base font-semibold text-bg transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60 lg:ml-auto"
+                >
+                  {loading ? "Analysing…" : "Run analysis"}
+                  {loading ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
+                  )}
+                </button>
+              </div>
             </div>
           </form>
-        </Card>
+        </Panel>
 
         {/* Loading */}
         {loading && (
@@ -1067,15 +1140,16 @@ function ResearchInner() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8 rounded-2xl border border-red-500/40 bg-red-500/10 p-5 flex gap-4"
+            role="alert"
+            className="mb-8 flex gap-4 rounded-lg border border-fabricated/50 bg-fabricated/10 p-5"
           >
-            <AlertTriangle className="h-6 w-6 text-red-300 shrink-0" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-fabricated" />
             <div className="min-w-0">
-              <p className="font-medium text-red-200">The analysis could not be completed</p>
-              <p className="mt-1 text-sm text-red-100/90 break-words">{error}</p>
-              <p className="mt-2 text-sm text-gray-400">
+              <p className="font-medium text-ink">The analysis could not be completed</p>
+              <p className="mt-1 break-words text-sm text-ink-2">{error}</p>
+              <p className="mt-2 text-sm text-ink-3">
                 Check that the CaseLedger backend and engine are running and reachable at{" "}
-                <code className="text-gray-300">{API_BASE}</code>, then try again.
+                <code className="figures text-ink-2">{API_BASE}</code>, then try again.
               </p>
             </div>
           </motion.div>
@@ -1083,30 +1157,30 @@ function ResearchInner() {
 
         {/* Results */}
         {result && !loading && (
-          <div ref={resultsRef} className="space-y-6 scroll-mt-24">
-            <div className="flex flex-wrap items-center gap-3">
+          <div ref={resultsRef} className="scroll-mt-24 space-y-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-rule-strong pt-6">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium ${
+                className={`figures inline-flex items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 text-[0.7rem] uppercase tracking-wider ${
                   result.mode === "baseline"
-                    ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
-                    : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    ? "border-rule-strong text-ink-2"
+                    : "border-brass/60 text-brass"
                 }`}
               >
                 {result.mode === "baseline" ? <Layers className="h-3.5 w-3.5" /> : <ShieldCheck className="h-3.5 w-3.5" />}
                 {result.mode === "baseline" ? "Baseline RAG (unverified)" : "CaseLedger (verified)"}
               </span>
-              <span className="text-sm text-gray-400 line-clamp-1 flex-1 min-w-0">{result.query}</span>
+              <span className="line-clamp-1 min-w-0 flex-1 text-sm text-ink-2">{result.query}</span>
               <button
                 type="button"
                 onClick={handleSaveCase}
                 disabled={saved}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border text-sm transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm transition-colors ${
                   saved
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                    : "border-[#CD9A3C]/30 bg-[#E3B448]/10 text-[#E3B448] hover:bg-[#E3B448]/20"
+                    ? "border-rule text-ink-3"
+                    : "border-rule-strong text-ink hover:border-ink-3 hover:bg-raised"
                 }`}
               >
-                {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                {saved ? <BookmarkCheck className="h-4 w-4 text-brass" /> : <Bookmark className="h-4 w-4" />}
                 {saved ? "Saved" : "Save case"}
               </button>
               <button
@@ -1115,69 +1189,61 @@ function ResearchInner() {
                   setResult(null);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-white/10 text-sm text-gray-300 hover:text-white hover:border-white/20"
+                className="inline-flex items-center gap-2 rounded-md border border-rule-strong px-4 py-2 text-sm text-ink transition-colors hover:border-ink-3 hover:bg-raised"
               >
                 <RotateCcw className="h-4 w-4" /> New query
               </button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-              <div className="lg:col-span-3 space-y-6">
-                <VerdictCard result={result} />
-                <ReasoningSteps result={result} />
-              </div>
-              <div className="lg:col-span-2">
-                <CitationPanel result={result} />
-              </div>
-            </div>
+            <VerdictCard result={result} />
 
-            <Card className="p-6 md:p-8" delay={0.2}>
-              <SectionTitle
+            <CitationLedger result={result} />
+
+            <ReasoningSteps result={result} />
+
+            <Panel delay={0.2}>
+              <PanelHead
                 icon={BookOpen}
                 right={
                   <button
                     type="button"
                     onClick={copyAnswer}
-                    className="text-[#E3B448]/70 hover:text-[#E3B448] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm text-ink-2 transition-colors hover:text-ink"
                     title="Copy answer"
                   >
-                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copied ? <Check className="h-4 w-4 text-verified" /> : <Copy className="h-4 w-4" />}
+                    {copied ? "Copied" : "Copy"}
                   </button>
                 }
               >
                 Full Legal Analysis
-              </SectionTitle>
-              <div className="bg-black/60 p-6 rounded-xl border border-[#CD9A3C]/10 shadow-inner">
-                {result.answer_markdown ? (
-                  <ReactMarkdown components={markdownComponents}>{result.answer_markdown}</ReactMarkdown>
-                ) : (
-                  <p className="text-gray-400 text-sm">No written analysis was returned.</p>
-                )}
+              </PanelHead>
+              <div className="grid lg:grid-cols-12">
+                <aside className="border-b border-rule p-6 md:p-8 lg:col-span-3 lg:border-b-0 lg:border-r">
+                  <p className="eyebrow">Note</p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-3">
+                    Written by the language model from the retrieved passages. Check each
+                    citation&apos;s mark in the ledger above before relying on it.
+                  </p>
+                </aside>
+                <div className="p-6 md:p-8 lg:col-span-9">
+                  <div className="max-w-[70ch]">
+                    {result.answer_markdown ? (
+                      <ReactMarkdown components={markdownComponents}>{result.answer_markdown}</ReactMarkdown>
+                    ) : (
+                      <p className="text-sm text-ink-3">No written analysis was returned.</p>
+                    )}
+                  </div>
+                </div>
               </div>
-            </Card>
+            </Panel>
 
             <SourcesPanel result={result} />
 
-            {result.timings_ms && (
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-gray-500 pt-2">
-                <Clock className="h-3.5 w-3.5" />
-                <span>retrieval {fmtSec(result.timings_ms.retrieval)}</span>
-                <span>reasoning {fmtSec(result.timings_ms.reasoning)}</span>
-                <span>prediction {fmtSec(result.timings_ms.prediction)}</span>
-                <span>verification {fmtSec(result.timings_ms.verification)}</span>
-                <span className="text-gray-300">total {fmtSec(result.timings_ms.total)}</span>
-              </div>
-            )}
+            {result.timings_ms && <TimingsBar timings={result.timings_ms} />}
           </div>
         )}
       </div>
-
-      <style jsx global>{`
-        @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap");
-        .font-serif {
-          font-family: "Playfair Display", serif;
-        }
-      `}</style>
     </div>
   );
 }
@@ -1186,8 +1252,8 @@ export default function ResearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-black flex items-center justify-center">
-          <Loader2 className="h-8 w-8 text-[#E3B448] animate-spin" />
+        <div className="flex min-h-screen items-center justify-center bg-bg">
+          <Loader2 className="h-8 w-8 animate-spin text-brass" />
         </div>
       }
     >

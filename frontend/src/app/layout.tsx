@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+// Fonts are bundled with the app, so the UI looks the same with no internet.
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import GuidedTour from "@/components/GuidedTour";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: "CaseLedger - Justice, Discovered",
+  title: "CaseLedger: verified citations for Indian case law",
   description:
-    "AI-powered legal precedent discovery platform for environmental justice litigation",
+    "Verified citation and outcome intelligence for Indian case law. Every cited precedent is checked against the Supreme Court judgment itself.",
 };
 
 export default function RootLayout({
@@ -19,9 +24,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="bg-black">
-      <body className={`${inter.className} bg-black text-white`}>
-        <div className="min-h-screen flex flex-col bg-black">
+    <html lang="en" className="bg-bg">
+      <body className="bg-bg font-sans text-ink">
+        <div className="min-h-screen flex flex-col bg-bg">
           <Navbar />
           <GuidedTour />
           <main className="flex-grow">{children}</main>
